@@ -33,7 +33,7 @@ const KEYS = {
 };
 
 // Change this number to force fresh seed data for everyone.
-const SEED_VERSION = "6";
+const SEED_VERSION = "7";
 
 // Read a JSON list from localStorage (returns [] if missing or broken).
 function loadList(key) {
@@ -242,18 +242,42 @@ function makeHistoryEntry(status, actor, note) {
   };
 }
 
-// Find an existing report with the SAME photo hash AND the SAME title.
-function findDuplicateReport(title, imageHash) {
-  const wantedTitle = normaliseTitle(title);
+// Small words that say nothing about the problem itself.
+const FILLER_WORDS = ["on", "in", "at", "of", "to", "is", "it", "the", "and", "near", "with", "from", "this", "that", "for", "has", "are", "since", "very"];
+
+// The useful words of a text: lower-case, no punctuation, no filler words.
+function keywords(text) {
+  return normaliseTitle(text).replace(/[^a-z0-9\s]/g, "").split(/\s+/).filter(function (w) {
+    return w.length > 1 && FILLER_WORDS.indexOf(w) === -1;
+  });
+}
+
+// How alike two texts are, from 0 (nothing shared) to 1 (all words of the shorter one shared).
+function similarity(a, b) {
+  const wordsA = keywords(a), wordsB = keywords(b);
+  if (!wordsA.length || !wordsB.length) return 0;
+  const shared = wordsA.filter(function (w) { return wordsB.indexOf(w) !== -1; }).length;
+  return shared / Math.min(wordsA.length, wordsB.length);
+}
+
+// Find an open report that is probably the same issue:
+//   - exactly the same photo, OR
+//   - same city + same category + similar area AND a similar title or description.
+// Resolved / rejected reports are skipped, so a problem that comes back can be reported again.
+function findDuplicateReport(data) {
   return getReports().find(function (r) {
-    return r.imageHash === imageHash && normaliseTitle(r.title) === wantedTitle;
+    if (r.status === "Resolved" || r.status === "Rejected") return false;
+    if (data.imageHash && r.imageHash === data.imageHash) return true;
+    const sameArea = r.city === data.city && r.category === data.category && similarity(r.area, data.area) >= 0.6;
+    const sameIssue = similarity(r.title, data.title) >= 0.6 || similarity(r.description, data.description) >= 0.6;
+    return sameArea && sameIssue;
   }) || null;
 }
 
 // Create a new report OR, if it is a duplicate, add the citizen as a supporter.
 // Returns { type: "created" | "supported" | "already", report }.
 function submitReport(data, citizen) {
-  const duplicate = findDuplicateReport(data.title, data.imageHash);
+  const duplicate = findDuplicateReport(data);
 
   if (duplicate) {
     if (duplicate.reportedBy === citizen.id || duplicate.supporters.indexOf(citizen.id) !== -1) {
@@ -270,6 +294,8 @@ function submitReport(data, citizen) {
     category: data.category,
     city: data.city,
     area: data.area.trim(),
+    lat: data.lat || null,              // map pin (optional)
+    lng: data.lng || null,
     image: data.image,
     imageHash: data.imageHash,
     afterImage: "",
@@ -527,7 +553,7 @@ function daysAgo(days, hours) {
 
 // Load demo users, cities, categories, reports and messages into localStorage.
 function seedDatabase() {
-  const cities = ["Rawalpindi", "Islamabad", "Lahore", "Karachi", "Peshawar"];
+  const cities = ["Rawalpindi", "Islamabad", "Lahore", "Karachi", "Peshawar", "Quetta"];
   const categories = [
     { name: "Roads & Potholes", department: "Roads & Infrastructure" },
     { name: "Water Supply", department: "Water & Sanitation" },
@@ -569,7 +595,11 @@ function seedDatabase() {
     { id: "u_off17", username: "officer17", password: "Officer@123", role: "officer", name: "Saima Riaz", email: "saima.riaz@civiclens.pk", phone: "0318-2223334", city: "Islamabad", department: "Water & Sanitation", joinedAt: daysAgo(34), active: true },
     { id: "u_off18", username: "officer18", password: "Officer@123", role: "officer", name: "Hassan Raza", email: "hassan.raza@civiclens.pk", phone: "0319-3334445", city: "Lahore", department: "Water & Sanitation", joinedAt: daysAgo(33), active: true },
     { id: "u_off19", username: "officer19", password: "Officer@123", role: "officer", name: "Kashif Ansari", email: "kashif.ansari@civiclens.pk", phone: "0320-4445556", city: "Karachi", department: "Water & Sanitation", joinedAt: daysAgo(32), active: true },
-    { id: "u_off20", username: "officer20", password: "Officer@123", role: "officer", name: "Waqas Khan", email: "waqas.khan@civiclens.pk", phone: "0323-5556667", city: "Peshawar", department: "Roads & Infrastructure", joinedAt: daysAgo(31), active: true }
+    { id: "u_off20", username: "officer20", password: "Officer@123", role: "officer", name: "Waqas Khan", email: "waqas.khan@civiclens.pk", phone: "0323-5556667", city: "Peshawar", department: "Roads & Infrastructure", joinedAt: daysAgo(31), active: true },
+    // Quetta: one officer per department.
+    { id: "u_off21", username: "officer21", password: "Officer@123", role: "officer", name: "Naseer Baloch", email: "naseer.baloch@civiclens.pk", phone: "0324-6667778", city: "Quetta", department: "Roads & Infrastructure", joinedAt: daysAgo(30), active: true },
+    { id: "u_off22", username: "officer22", password: "Officer@123", role: "officer", name: "Zarghuna Kakar", email: "zarghuna.kakar@civiclens.pk", phone: "0325-7778889", city: "Quetta", department: "Water & Sanitation", joinedAt: daysAgo(30), active: true },
+    { id: "u_off23", username: "officer23", password: "Officer@123", role: "officer", name: "Shahzad Achakzai", email: "shahzad.achakzai@civiclens.pk", phone: "0326-8889990", city: "Quetta", department: "Electricity & Lighting", joinedAt: daysAgo(30), active: true }
   ];
   const byId = {};
   users.forEach(function (u) { byId[u.id] = u; });
@@ -784,6 +814,22 @@ function ensureSeeded() {
   // Clean up data saved by the old project name (CityFix), if any.
   Object.keys(localStorage).forEach(function (k) { if (k.indexOf("cityfix_") === 0) localStorage.removeItem(k); });
   if (localStorage.getItem(KEYS.seeded) !== SEED_VERSION) seedDatabase();
+}
+
+// All CivicLens data as one JSON text (for "Back up data").
+function exportAllData() {
+  const backup = {};
+  Object.keys(KEYS).forEach(function (k) { backup[KEYS[k]] = localStorage.getItem(KEYS[k]); });
+  return JSON.stringify(backup);
+}
+
+// Load a backup made by exportAllData() into this browser (for "Restore data").
+function importAllData(text) {
+  const backup = JSON.parse(text);
+  if (!backup || typeof backup[KEYS.users] !== "string") throw new Error("Not a CivicLens backup.");
+  Object.keys(KEYS).forEach(function (k) {
+    if (typeof backup[KEYS[k]] === "string") localStorage.setItem(KEYS[k], backup[KEYS[k]]);
+  });
 }
 
 // Wipe everything and load fresh demo data (used by "Reset demo data").

@@ -5,29 +5,94 @@ Built with **plain HTML, CSS and JavaScript only**: no frameworks, no backend, n
 
 ## How to open
 
-1. Open the `cityfix` folder.
-2. **Double-click `index.html`**. It opens in your browser. (Chrome or Edge recommended.)
-3. Click any account in the **Demo logins** box, or type the details below.
+1. Open the project folder.
+2. **Double-click `index.html`**. It opens in your browser (Chrome or Edge recommended).
+3. Log in with any account below, or create a new citizen account with **Create account**.
 
-> Optional: in VS Code you can right-click `index.html` → *Open with Live Server*.
-> To put it online, upload the whole `cityfix` folder to any static host (GitHub Pages, Netlify, etc.).
+> Optional: in VS Code, right-click `index.html` → *Open with Live Server*.
+> The map in the report form needs an internet connection (it loads Leaflet and OpenStreetMap). Everything else works offline.
 
-## Demo logins
+## Login accounts
 
-| Role    | Username   | Password      | Notes |
-|---------|------------|---------------|-------|
-| Admin   | `admin`    | `Admin@123`   | City admin |
-| Officer | `officer1` | `Officer@123` | Roads & Infrastructure, Rawalpindi |
-| Officer | `officer2` | `Officer@123` | Water & Sanitation, Islamabad |
-| Citizen | `citizen1` | `User@123`    | Rawalpindi |
-| Citizen | `citizen2` | `User@123`    | Lahore |
+### Admin
 
-There are also `officer3` … `officer20` (password `Officer@123`) and `citizen3` … `citizen8` (password `User@123`). New citizens can create their own account on the login page.
+| Username | Password | Name |
+|---|---|---|
+| `admin` | `Admin@123` | City Admin |
 
-### Demo data at a glance
+### Officers (all 23)
 
-- **34 reports** across all 5 cities (6–7 per city) in every status: Pending, Assigned, In Progress, Resolved and Rejected. Some have comments, supporters and before/after photos.
-- **20 officers:** every city has one officer per department, and the busiest teams have two (Rawalpindi Roads, Islamabad Water, Lahore Water, Karachi Water, Peshawar Roads).
+Every officer has the password `Officer@123`. The admin can only assign a report to an officer in this list, so to check that an assigned report really arrives, **log in as the officer named in the report's "Assigned officer" field**. It appears in that officer's *New Requests*.
+
+| Username | Password | Name | City | Department |
+|---|---|---|---|---|
+| `officer9` | `Officer@123` | Rabia Tariq | Islamabad | Electricity & Lighting |
+| `officer8` | `Officer@123` | Imran Saeed | Islamabad | Roads & Infrastructure |
+| `officer2` | `Officer@123` | Sara Malik | Islamabad | Water & Sanitation |
+| `officer17` | `Officer@123` | Saima Riaz | Islamabad | Water & Sanitation |
+| `officer4` | `Officer@123` | Usman Ali | Karachi | Electricity & Lighting |
+| `officer12` | `Officer@123` | Danish Shaikh | Karachi | Roads & Infrastructure |
+| `officer13` | `Officer@123` | Mehwish Baig | Karachi | Water & Sanitation |
+| `officer19` | `Officer@123` | Kashif Ansari | Karachi | Water & Sanitation |
+| `officer11` | `Officer@123` | Sana Iqbal | Lahore | Electricity & Lighting |
+| `officer10` | `Officer@123` | Asad Mehmood | Lahore | Roads & Infrastructure |
+| `officer3` | `Officer@123` | Bilal Hussain | Lahore | Water & Sanitation |
+| `officer18` | `Officer@123` | Hassan Raza | Lahore | Water & Sanitation |
+| `officer15` | `Officer@123` | Ayesha Gul | Peshawar | Electricity & Lighting |
+| `officer5` | `Officer@123` | Hina Shah | Peshawar | Roads & Infrastructure |
+| `officer20` | `Officer@123` | Waqas Khan | Peshawar | Roads & Infrastructure |
+| `officer14` | `Officer@123` | Junaid Khattak | Peshawar | Water & Sanitation |
+| `officer23` | `Officer@123` | Shahzad Achakzai | Quetta | Electricity & Lighting |
+| `officer21` | `Officer@123` | Naseer Baloch | Quetta | Roads & Infrastructure |
+| `officer22` | `Officer@123` | Zarghuna Kakar | Quetta | Water & Sanitation |
+| `officer7` | `Officer@123` | Nadia Akram | Rawalpindi | Electricity & Lighting |
+| `officer1` | `Officer@123` | Ahmed Khan | Rawalpindi | Roads & Infrastructure |
+| `officer16` | `Officer@123` | Tariq Mahmood | Rawalpindi | Roads & Infrastructure |
+| `officer6` | `Officer@123` | Kamran Javed | Rawalpindi | Water & Sanitation |
+
+**Which officer gets which report?** The department comes from the report's category:
+
+| Category | Department |
+|---|---|
+| Roads & Potholes | Roads & Infrastructure |
+| Water Supply, Sanitation & Garbage, Drainage | Water & Sanitation |
+| Electricity, Street Lights | Electricity & Lighting |
+
+Example: a *Drainage* report in Lahore is best matched to `officer3` (Bilal Hussain) or `officer18` (Hassan Raza).
+
+Officers added later by the admin (*Officers* page) log in with the username and password the admin sets.
+
+### Citizens
+
+| Username | Password | Name | City |
+|---|---|---|---|
+| `citizen1` | `User@123` | Ali Raza | Rawalpindi |
+| `citizen2` | `User@123` | Ayesha Siddiqui | Lahore |
+| `citizen3` | `User@123` | Hamza Qureshi | Islamabad |
+| `citizen4` | `User@123` | Fatima Noor | Karachi |
+| `citizen5` | `User@123` | Zain Afridi | Peshawar |
+| `citizen6` | `User@123` | Maryam Javed | Rawalpindi |
+| `citizen7` | `User@123` | Omar Farooq | Islamabad |
+| `citizen8` | `User@123` | Sadia Rehman | Karachi |
+
+New citizens can register themselves from the **Create account** tab.
+
+## Using your account in another browser
+
+There is no server: all data (accounts, reports, messages) is saved in the **localStorage of the browser where it was created**. Chrome and Edge, or two different computers, each keep their own separate copy. That is why an account made in one browser shows "Wrong username or password" in another.
+
+To move your data, use the links at the bottom of the login page:
+1. In the **old** browser click **Back up data**. A file called `civiclens-backup.json` is downloaded.
+2. In the **new** browser click **Restore data** and choose that file.
+3. Log in as usual. All accounts and reports are now there too.
+
+**Reset data** deletes everything in this browser and loads the original sample data again.
+
+### Sample data at a glance
+
+- **6 cities:** Islamabad, Rawalpindi, Lahore, Karachi, Peshawar and Quetta.
+- **34 reports** across the first 5 cities (6–7 per city; Quetta starts empty, ready for new reports) in every status: Pending, Assigned, In Progress, Resolved and Rejected. Some have comments, supporters and before/after photos.
+- **23 officers:** every city has one officer per department, and the busiest teams have two (Rawalpindi Roads, Islamabad Water, Lahore Water, Karachi Water, Peshawar Roads).
 - **8 citizens** and several admin ↔ officer message threads, with unread messages for the admin.
 
 ### How assigning works
@@ -38,6 +103,18 @@ In a report's detail panel, the admin's officer list shows **every active office
 3. **Other cities.**
 
 Each name shows the officer's current number of open jobs, so the admin can balance the workload. Officers only ever see the reports assigned to them.
+
+## How duplicate reports are detected
+
+When a citizen submits a report, `findDuplicateReport()` in `js/data.js` looks for an **open** report (not Resolved or Rejected) that is:
+- the **exact same photo**, or
+- in the **same city** and **same category**, with a **similar area** and a **similar title or description**.
+
+"Similar" means at least 60% of the important words of the shorter text appear in the other one. Capital letters, punctuation and small words like *the* and *near* are ignored. If a match is found:
+- another citizen is **added as a supporter** of the existing report, so it gets more priority;
+- the same citizen is told they **already reported** it.
+
+Photos are compared by an exact fingerprint (hash) only. Recognising two *different* photos of the same place would need image-recognition software, which is too heavy for a plain JavaScript project.
 
 ## How the portals connect
 
@@ -53,12 +130,12 @@ The login session is stored per browser **tab**. You can open three tabs and log
 ## Try the full flow (about 3 minutes)
 
 1. **Tab 1:** log in as `citizen1` → *Report an Issue*. Fill the form, choose any photo, submit.
-2. **Duplicate test:** in **Tab 2**, log in as `citizen2` and submit the **same photo with the same title** (capital letters don't matter). You will see: *"This issue was already reported. Your report has been added as support."* The supporter count goes up instead of a new report being created.
+2. **Duplicate test:** in **Tab 2**, log in as `citizen2` and report the **same problem in the same city and area**, with the same category and a similar title or description (or the exact same photo). You will see a message naming the existing report, and you are **added as a supporter** instead of creating a duplicate. If the same citizen tries to report it twice, the form tells them they already reported it.
 3. **Tab 2:** log out and log in as `admin` → *All Reports* → **View** the new report → *Assign officer*.
 4. **Tab 3:** log in as the assigned officer (for a Roads report in Rawalpindi, that's `officer1`) → *New Requests* → **Accept**. Under *In Progress*, post an update, upload an after-work photo, then **Mark resolved**.
 5. **Tab 1** (citizen): *My Reports* shows **Resolved**, the timeline, the officer's update and the before/after photos.
 
-**Reset demo data** (link at the bottom of the login page) restores the original data at any time.
+**Reset data** (link at the bottom of the login page) restores the original data at any time.
 
 ## Design & motion
 
@@ -68,7 +145,7 @@ The login session is stored per browser **tab**. You can open three tabs and log
 
 ## Features
 
-- **Citizen:** dashboard counts, report form with photo preview (photos are compressed before saving), My Reports with progress bar + timeline + reply box, Community view by city with category/status filters and a one-vote *Support this issue* button, and a Profile page (edit details, change password).
+- **Citizen:** dashboard counts, report form with photo preview (photos are compressed before saving), a map pin with **Use my location** that also fills in the address, duplicate detection, My Reports with progress bar + timeline + reply box, Community view by city with category/status filters and a one-vote *Support this issue* button, and a Profile page (edit details, change password).
 - **Admin:** dashboard with summary cards and bar charts (per city / per category), All Reports with search and filters, a detail panel (assign/reassign, change status, reject with reason, delete, comment), Users (view reports, activate/deactivate), Officers (add/edit/remove with workload), Categories & Cities, Messages with officers, and CSV export.
 - **Officer:** Dashboard, New Requests (grouped by category, newest first), In Progress, Resolved and Message Admin. Officers only see the reports assigned to them.
 - **Statuses:** Pending → Assigned → In Progress → Resolved (or Rejected).
@@ -76,7 +153,7 @@ The login session is stored per browser **tab**. You can open three tabs and log
 ## File structure
 
 ```
-cityfix/
+Civiclens/
   index.html      landing page + login / register
   citizen.html    citizen portal
   admin.html      admin portal
@@ -93,7 +170,7 @@ cityfix/
 
 ## Notes
 
-- Data lives only in this browser. Another browser or computer starts with fresh demo data.
+- Data lives only in this browser. Another browser or computer starts with fresh sample data unless you use **Back up data / Restore data**.
 - Passwords are stored as plain text because this is a classroom demo with no server. Do not reuse real passwords.
 - Browser storage holds about 5 MB, enough for roughly 30–40 new photo reports.
 

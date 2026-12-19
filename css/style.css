@@ -113,6 +113,8 @@ input[readonly] { background: var(--bg); color: var(--muted); }
 .password-toggle { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: 0; color: var(--navy-3); font-size: 12px; font-weight: 600; cursor: pointer; padding: 4px 6px; }
 
 /* image upload box */
+.report-map { height: 260px; border: 1px solid var(--border); border-radius: var(--radius); z-index: 0; }
+.map-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
 .upload { border: 2px dashed #c7d0dc; border-radius: var(--radius); background: #fafbfd; padding: 18px; text-align: center; cursor: pointer; transition: border-color .15s, background .15s; position: relative; }
 .upload:hover, .upload.drag { border-color: var(--orange); background: var(--orange-soft); }
 .upload input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
@@ -156,17 +158,6 @@ input[readonly] { background: var(--bg); color: var(--muted); }
 .tab.active { background: #fff; color: var(--navy); box-shadow: 0 1px 3px rgba(20, 36, 59, .12); }
 .auth-card h2 { font-size: 20px; margin-bottom: 4px; }
 .auth-card .sub { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
-.demo-box { margin-top: 18px; border: 1px solid var(--border); border-radius: var(--radius); background: #fafbfd; padding: 12px; }
-.demo-box h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
-.demo-list { display: grid; gap: 6px; }
-.demo-item { display: grid; grid-template-columns: 70px 1fr auto; gap: 8px; align-items: center; text-align: left; width: 100%; background: #fff; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 10px; cursor: pointer; font-size: 13px; }
-.demo-item:hover { border-color: var(--orange); }
-.demo-item code { font-family: Consolas, "Courier New", monospace; font-size: 12.5px; color: var(--navy); }
-.demo-role { font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; padding: 2px 6px; border-radius: 5px; text-align: center; }
-.demo-role.admin { background: var(--navy); color: #fff; }
-.demo-role.officer { background: var(--assigned-bg); color: var(--assigned); }
-.demo-role.citizen { background: var(--orange-soft); color: var(--orange-dark); }
-.demo-item .muted { font-size: 12px; text-align: right; }
 
 .section { max-width: 1180px; margin: 0 auto; padding: 56px 20px; }
 .section-head { text-align: center; max-width: 620px; margin: 0 auto 32px; }
@@ -505,8 +496,6 @@ td .cell-title { font-weight: 600; max-width: 260px; overflow: hidden; text-over
   .stepper li { font-size: 11px; }
   .modal-overlay { padding: 0; }
   .modal { border-radius: 0; height: 100%; max-height: 100%; }
-  .demo-item { grid-template-columns: 62px 1fr; }
-  .demo-item .muted { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -542,7 +531,7 @@ section[id] { scroll-margin-top: 70px; }
 .btn:hover .icon { transform: translateX(2px); }
 .btn-light { background: #fff; color: var(--navy); }
 .btn-light:hover { box-shadow: 0 10px 24px -8px rgba(0, 0, 0, .35); color: var(--orange-dark); }
-.icon-btn, .link-btn, .tab, .segmented button, .demo-item, .chat-list button, .bell-item, .report-row { transition: all .2s var(--ease); }
+.icon-btn, .link-btn, .tab, .segmented button, .chat-list button, .bell-item, .report-row { transition: all .2s var(--ease); }
 .link-btn { position: relative; }
 input, select, textarea { transition: border-color .2s var(--ease), box-shadow .2s var(--ease), background-color .2s; }
 input:hover:not(:focus):not([readonly]), select:hover:not(:focus), textarea:hover:not(:focus) { border-color: #aebbcc; }
@@ -566,7 +555,6 @@ input:hover:not(:focus):not([readonly]), select:hover:not(:focus), textarea:hove
 .hero-stats div:hover { transform: translateY(-3px); border-color: #fff; }
 .hero-roles div { transition: background-color .3s, border-color .3s, transform .3s var(--ease); }
 .hero-roles div:hover { background: rgba(255, 255, 255, .12); border-color: rgba(244, 119, 33, .6); transform: translateY(-4px); }
-.demo-item:hover { transform: translateX(3px); box-shadow: -3px 0 0 var(--orange); }
 .tab:hover:not(.active) { color: var(--navy); }
 [role="tabpanel"]:not([hidden]) { animation: fadeUp .4s var(--ease); }
 

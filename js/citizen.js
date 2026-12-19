@@ -11,6 +11,9 @@ let pendingImage = null;          // { image, imageHash } of the photo chosen in
 let myStatusFilter = "";          // My Reports filter
 let communityCity = currentUser ? currentUser.city : "";
 let portal = null;
+let reportMap = null;             // Leaflet map in the report form
+let reportPin = null;             // the marker on that map
+let pickedSpot = null;            // { lat, lng } of the pin, or null
 
 /* ---------------------------------------------------------------------
    Helpers
@@ -106,6 +109,80 @@ function renderReportForm() {
   const category = $("rCategory").value;
   fillSelect($("rCategory"), getCategoryNames(), "Choose category", category);
   fillSelect($("rCity"), getCities(), "Choose city", $("rCity").value || currentUser.city);
+  setupReportMap();
+}
+
+/* ---- Map (Leaflet + OpenStreetMap) ---- */
+
+// Where the map starts for each city (latitude, longitude).
+const CITY_CENTERS = {
+  Islamabad: [33.6844, 73.0479], Rawalpindi: [33.5651, 73.0169], Lahore: [31.5204, 74.3587],
+  Karachi: [24.8607, 67.0011], Peshawar: [34.0151, 71.5249], Quetta: [30.1798, 66.9750]
+};
+const PAKISTAN_CENTER = [30.3753, 69.3451];
+
+// Create the map the first time the form opens.
+function setupReportMap() {
+  if (typeof L === "undefined") { $("mapField").hidden = true; return; }   // no internet: map library not loaded
+  if (!reportMap) {
+    reportMap = L.map("reportMap").setView(CITY_CENTERS[currentUser.city] || PAKISTAN_CENTER, 12);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19, attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(reportMap);
+    reportMap.on("click", function (e) { placePin(e.latlng.lat, e.latlng.lng, ""); });
+  }
+  setTimeout(function () { reportMap.invalidateSize(); }, 100);   // the page was hidden, so let Leaflet re-measure it
+}
+
+// Put (or move) the pin, zoom to it and fill in the address.
+function placePin(lat, lng, accuracyNote) {
+  pickedSpot = { lat: lat, lng: lng };
+  if (reportPin) reportPin.setLatLng([lat, lng]);
+  else reportPin = L.marker([lat, lng]).addTo(reportMap);
+  reportMap.setView([lat, lng], 17);
+  fillAddressFromPin(lat, lng, accuracyNote);
+}
+
+// Turn the pin's coordinates into a street address (OpenStreetMap "reverse geocoding")
+// and copy it into the Area and City fields.
+function fillAddressFromPin(lat, lng, accuracyNote) {
+  $("mapHint").textContent = "Finding the address...";
+  fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&lat=" + lat + "&lon=" + lng)
+    .then(function (res) { return res.json(); })
+    .then(function (place) {
+      const a = place.address || {};
+      const parts = [a.road, a.neighbourhood || a.suburb || a.quarter || a.village].filter(Boolean);
+      $("rArea").value = (parts.join(", ") || place.display_name || "").slice(0, 100);
+      // Select the city if the address names one of our cities.
+      const placeText = [a.city, a.town, a.county, a.state_district, a.state].join(" ").toLowerCase();
+      const city = getCities().find(function (c) { return placeText.indexOf(c.toLowerCase()) !== -1; });
+      if (city) $("rCity").value = city;
+      $("mapHint").textContent = "Pin placed" + accuracyNote + ". Check the address above and correct it if needed.";
+    })
+    .catch(function () {
+      $("rArea").value = "Near " + lat.toFixed(5) + ", " + lng.toFixed(5);
+      $("mapHint").textContent = "Pin placed" + accuracyNote + ", but the address could not be found. Please type it above.";
+    });
+}
+
+// "Use my location": ask the browser for the most accurate position it can give.
+function useMyLocation() {
+  if (!navigator.geolocation || !reportMap) { $("mapHint").textContent = "Location is not available in this browser. Click on the map instead."; return; }
+  $("mapHint").textContent = "Getting your location...";
+  navigator.geolocation.getCurrentPosition(function (pos) {
+    placePin(pos.coords.latitude, pos.coords.longitude, " (accurate to about " + Math.round(pos.coords.accuracy) + " m)");
+  }, function (err) {
+    $("mapHint").textContent = err.code === 1
+      ? "Location permission was denied. Allow it from the address bar, or click on the map instead."
+      : "Could not get your location. Please click on the map instead.";
+  }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+}
+
+// Remove the pin (after submit or Clear).
+function clearPin() {
+  pickedSpot = null;
+  if (reportPin) { reportPin.remove(); reportPin = null; }
+  $("mapHint").textContent = "Click on the map to drop a pin, or use your current location. The address fills in automatically.";
 }
 
 // When a photo is chosen: check it, hash it, compress it and show a preview.
@@ -158,6 +235,7 @@ function handleReportSubmit(event) {
     result = submitReport({
       title: $("rTitle").value, category: $("rCategory").value, city: $("rCity").value,
       area: $("rArea").value, description: $("rDesc").value,
+      lat: pickedSpot ? pickedSpot.lat : null, lng: pickedSpot ? pickedSpot.lng : null,
       image: pendingImage.image, imageHash: pendingImage.imageHash
     }, currentUser);
   } catch (err) {
@@ -170,11 +248,11 @@ function handleReportSubmit(event) {
     toast("Report submitted successfully.", "success");
     resetReportForm();
   } else if (result.type === "supported") {
-    showFormMessage(msg, "This issue was already reported. Your report has been added as support.", "info");
+    showFormMessage(msg, "A similar open report already exists in this area (" + result.report.id + ": " + result.report.title + "). Instead of a duplicate, you have been added as a supporter, which raises its priority.", "info");
     toast("Added as support to " + result.report.id + ".", "success");
     resetReportForm();
   } else {
-    showFormMessage(msg, "You have already reported or supported this issue (" + result.report.id + ").", "info");
+    showFormMessage(msg, "You have already reported or supported a similar issue in this area (" + result.report.id + ": " + result.report.title + "). You can follow it in My Reports.", "info");
   }
   msg.scrollIntoView({ behavior: "smooth", block: "center" });
   portal.refreshBadges();
@@ -188,6 +266,7 @@ function resetReportForm() {
   $("rCategory").value = "";
   $("descCount").textContent = "0";
   clearPhoto();
+  clearPin();
 }
 
 /* ---------------------------------------------------------------------
@@ -333,9 +412,14 @@ const views = {
 // Connect all buttons and inputs that only need to be set up once.
 function bindCitizenEvents() {
   $("reportForm").addEventListener("submit", handleReportSubmit);
-  $("reportForm").addEventListener("reset", function () { setTimeout(function () { clearPhoto(); $("descCount").textContent = "0"; showFormMessage($("reportMsg"), ""); fillSelect($("rCity"), getCities(), "Choose city", currentUser.city); }, 0); });
+  $("reportForm").addEventListener("reset", function () { setTimeout(function () { clearPhoto(); clearPin(); $("descCount").textContent = "0"; showFormMessage($("reportMsg"), ""); fillSelect($("rCity"), getCities(), "Choose city", currentUser.city); }, 0); });
   $("rImage").addEventListener("change", handlePhotoChosen);
   $("removePhoto").addEventListener("click", clearPhoto);
+  $("useLocation").addEventListener("click", useMyLocation);
+  // Changing the city moves the map there (unless a pin is already placed).
+  $("rCity").addEventListener("change", function () {
+    if (reportMap && !pickedSpot && CITY_CENTERS[$("rCity").value]) reportMap.setView(CITY_CENTERS[$("rCity").value], 12);
+  });
   $("rDesc").addEventListener("input", function () { $("descCount").textContent = $("rDesc").value.length; });
   ["dragenter", "dragover"].forEach(function (t) { $("uploadBox").addEventListener(t, function () { $("uploadBox").classList.add("drag"); }); });
   ["dragleave", "drop"].forEach(function (t) { $("uploadBox").addEventListener(t, function () { $("uploadBox").classList.remove("drag"); }); });

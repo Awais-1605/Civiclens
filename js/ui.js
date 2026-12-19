@@ -276,7 +276,8 @@ function reportDetailHTML(report, options) {
   html += statusStepper(report);
 
   html += '<dl class="info-grid">' +
-    "<div><dt>Location</dt><dd>" + escapeHTML(report.area) + ", " + escapeHTML(report.city) + "</dd></div>" +
+    "<div><dt>Location</dt><dd>" + escapeHTML(report.area) + ", " + escapeHTML(report.city) +
+      (report.lat ? ' · <a href="https://www.openstreetmap.org/?mlat=' + report.lat + "&mlon=" + report.lng + '#map=18/' + report.lat + "/" + report.lng + '" target="_blank" rel="noopener">View on map</a>' : "") + "</dd></div>" +
     "<div><dt>Reported</dt><dd>" + formatDateTime(report.createdAt) + "</dd></div>" +
     "<div><dt>Assigned officer</dt><dd>" + (officer ? escapeHTML(officer.name) + ' <span class="muted small">(' + escapeHTML(officer.department) + ")</span>" : '<span class="muted">Not assigned yet</span>') + "</dd></div>" +
     "<div><dt>Last update</dt><dd>" + timeAgo(report.updatedAt) + "</dd></div>";
@@ -496,7 +497,7 @@ function prefersLessMotion() {
 
 // Count a number up from 0 to target (eased), e.g. 0 -> 22. Starts when the number is on screen.
 function countUp(el, target, duration) {
-  duration = duration || 1200;
+  duration = duration || 2000;   // 2 seconds: slow enough to watch, quick enough not to drag
   if (prefersLessMotion() || !target) { el.textContent = target; return; }
   el.textContent = "0";
   const run = function () {

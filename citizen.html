@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Citizen Portal - CivicLens</title>
   <link rel="icon" href="images/logo.svg" type="image/svg+xml">
+  <!-- Leaflet: free map library (OpenStreetMap tiles) used to pin the issue location -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="is-loading">
@@ -69,16 +71,23 @@
             <div class="form-msg" id="reportMsg" hidden></div>
             <div class="form-grid">
               <label class="field full"><span>Title <em>*</em></span>
-                <input id="rTitle" maxlength="80" placeholder="e.g. Large pothole on Murree Road" required>
-                <small>Short and specific. Same photo + same title as an existing report counts as support.</small>
+                <input id="rTitle" maxlength="80" placeholder="e.g. Deep pothole on Murree Road near Committee Chowk" required>
+                <small>Short and specific. If a similar open report already exists in this area, you are added as a supporter instead.</small>
               </label>
               <label class="field"><span>Category <em>*</em></span><select id="rCategory" required></select></label>
               <label class="field"><span>City <em>*</em></span><select id="rCity" required></select></label>
               <label class="field full"><span>Area / address <em>*</em></span>
-                <input id="rArea" maxlength="100" placeholder="e.g. Satellite Town, Block D, Street 7" required>
+                <input id="rArea" maxlength="100" placeholder="e.g. Street 7, Block D, Satellite Town" required>
               </label>
+              <div class="field full" id="mapField"><span>Pin on map <small class="muted">(optional)</small></span>
+                <div id="reportMap" class="report-map" aria-label="Map: click to place a pin"></div>
+                <div class="map-actions">
+                  <button type="button" class="btn btn-ghost btn-sm" id="useLocation"><i data-icon="pin" data-size="16"></i>Use my location</button>
+                  <small id="mapHint">Click on the map to drop a pin, or use your current location. The address fills in automatically.</small>
+                </div>
+              </div>
               <label class="field full"><span>Description <em>*</em></span>
-                <textarea id="rDesc" rows="4" maxlength="600" placeholder="What is the problem? Since when? Is it dangerous?" required></textarea>
+                <textarea id="rDesc" rows="4" maxlength="600" placeholder="Describe the problem: what you see, how long it has been there and whether it is a safety risk." required></textarea>
                 <small><span id="descCount">0</span>/600</small>
               </label>
               <div class="field full"><span>Photo <em>*</em></span>
@@ -172,6 +181,7 @@
   </div>
 </div>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="js/data.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/ui.js"></script>

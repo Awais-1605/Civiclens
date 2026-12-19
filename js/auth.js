@@ -21,7 +21,7 @@ const ROLE_PAGES = {
 function login(username, password) {
   const user = getUserByUsername(username);
   if (!user || user.password !== password) {
-    return { ok: false, message: "Wrong username or password." };
+    return { ok: false, message: "Wrong username or password. Note: accounts are saved in the browser where they were created. To use one in another browser, use \"Back up data\" there and \"Restore data\" here (links at the bottom of this page)." };
   }
   if (user.active === false) {
     return { ok: false, message: "This account has been deactivated. Please contact the city admin." };

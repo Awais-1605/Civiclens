@@ -2,10 +2,10 @@
    CivicLens - auth.js
    Login, register, logout, session check and the role guard.
 
-   The logged-in user id is kept in sessionStorage (per browser TAB).
-   That means you can open one tab as citizen, one as admin and one as
-   officer at the same time - while all tabs share the SAME data in
-   localStorage. Perfect for testing how the portals are linked.
+   The logged-in user id is kept in sessionStorage (remembers who is 
+   logged in within the current tab). That means you can open one tab
+   as citizen, one as admin and one as officer at the same time. 
+   while all tabs share the SAME data in localStorage(stores the application's shared data).
    ===================================================================== */
 
 const SESSION_KEY = "civiclens_session";
@@ -19,7 +19,7 @@ const ROLE_PAGES = {
 
 // Check a username + password. Returns { ok, user, message }.
 function login(username, password) {
-  const user = getUserByUsername(username);
+  const user = getUserByUsername(username); 
   if (!user || user.password !== password) {
     return { ok: false, message: "Wrong username or password. Note: accounts are saved in the browser where they were created. To use one in another browser, use \"Back up data\" there and \"Restore data\" here (links at the bottom of this page)." };
   }

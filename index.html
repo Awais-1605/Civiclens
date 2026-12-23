@@ -6,7 +6,13 @@
   <meta name="description" content="CivicLens - report civic issues like potholes, garbage and water leaks, and track them until they are fixed.">
   <title>CivicLens - Civic Issue Reporting</title>
   <link rel="icon" href="images/logo.svg" type="image/svg+xml">
+  <!-- Bootstrap 5 (used only for the login and register forms on this page).
+       It loads first so our own style.css still wins for the rest of the page. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
   <link rel="stylesheet" href="css/style.css">
+  <!-- Brand colours for Bootstrap + keeps Bootstrap from changing our other components. -->
+  <link rel="stylesheet" href="css/bootstrap-custom.css">
 </head>
 <body>
 
@@ -60,18 +66,21 @@
           <div id="loginPanel" role="tabpanel" aria-labelledby="tabLogin">
             <h2>Welcome back</h2>
             <p class="sub">Log in and we will take you to your portal.</p>
+            <!-- Bootstrap form: mb-3, form-label, form-control, input-group, w-100 -->
             <form id="loginForm" novalidate>
               <div class="form-msg" id="loginMsg" hidden></div>
-              <label class="field"><span>Username</span>
-                <input id="loginUser" autocomplete="username" placeholder="Enter your username" required>
-              </label>
-              <label class="field"><span>Password</span>
-                <span class="password-wrap">
-                  <input id="loginPass" type="password" autocomplete="current-password" placeholder="Enter your password" required>
-                  <button type="button" class="password-toggle" data-toggle="loginPass">Show</button>
-                </span>
-              </label>
-              <button class="btn btn-primary btn-block" type="submit">Log in</button>
+              <div class="mb-3">
+                <label for="loginUser" class="form-label">Username</label>
+                <input id="loginUser" class="form-control" autocomplete="username" placeholder="Enter your username" required>
+              </div>
+              <div class="mb-4">
+                <label for="loginPass" class="form-label">Password</label>
+                <div class="input-group">
+                  <input id="loginPass" class="form-control" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+                  <button type="button" class="btn btn-outline-secondary" data-toggle="loginPass">Show</button>
+                </div>
+              </div>
+              <button class="btn btn-primary w-100" type="submit">Log in</button>
             </form>
           </div>
 
@@ -79,33 +88,41 @@
           <div id="registerPanel" role="tabpanel" aria-labelledby="tabRegister" hidden>
             <h2>Create a citizen account</h2>
             <p class="sub">Officers and admins are added by the city admin.</p>
+            <!-- Bootstrap grid form: row g-3 + col-12 / col-sm-6 (two columns on wider screens, one on phones) -->
             <form id="registerForm" novalidate>
               <div class="form-msg" id="registerMsg" hidden></div>
-              <div class="form-grid">
-                <label class="field full"><span>Full name <em>*</em></span>
-                  <input id="regName" autocomplete="name" maxlength="50" placeholder="e.g. Muhammad Ali" required>
-                </label>
-                <label class="field"><span>Username <em>*</em></span>
-                  <input id="regUser" autocomplete="username" maxlength="20" placeholder="Choose a username" required>
-                </label>
-                <label class="field"><span>City <em>*</em></span>
-                  <select id="regCity" required></select>
-                </label>
-                <label class="field"><span>Phone <em>*</em></span>
-                  <input id="regPhone" type="tel" autocomplete="tel" placeholder="03XX-XXXXXXX" maxlength="15" required>
-                </label>
-                <label class="field"><span>Email</span>
-                  <input id="regEmail" type="email" autocomplete="email" placeholder="name@example.com (optional)">
-                </label>
-                <label class="field"><span>Password <em>*</em></span>
-                  <input id="regPass" type="password" autocomplete="new-password" placeholder="Create a password" required>
-                  <small>6+ characters, letters and numbers</small>
-                </label>
-                <label class="field"><span>Confirm password <em>*</em></span>
-                  <input id="regPass2" type="password" autocomplete="new-password" placeholder="Re-enter your password" required>
-                </label>
+              <div class="row g-3">
+                <div class="col-12">
+                  <label for="regName" class="form-label">Full name <span class="text-danger">*</span></label>
+                  <input id="regName" class="form-control" autocomplete="name" maxlength="50" placeholder="e.g. Muhammad Ali" required>
+                </div>
+                <div class="col-sm-6">
+                  <label for="regUser" class="form-label">Username <span class="text-danger">*</span></label>
+                  <input id="regUser" class="form-control" autocomplete="username" maxlength="20" placeholder="Choose a username" required>
+                </div>
+                <div class="col-sm-6">
+                  <label for="regCity" class="form-label">City <span class="text-danger">*</span></label>
+                  <select id="regCity" class="form-select" required></select>
+                </div>
+                <div class="col-sm-6">
+                  <label for="regPhone" class="form-label">Phone <span class="text-danger">*</span></label>
+                  <input id="regPhone" class="form-control" type="tel" autocomplete="tel" placeholder="03XX-XXXXXXX" maxlength="15" required>
+                </div>
+                <div class="col-sm-6">
+                  <label for="regEmail" class="form-label">Email</label>
+                  <input id="regEmail" class="form-control" type="email" autocomplete="email" placeholder="name@example.com (optional)">
+                </div>
+                <div class="col-sm-6">
+                  <label for="regPass" class="form-label">Password <span class="text-danger">*</span></label>
+                  <input id="regPass" class="form-control" type="password" autocomplete="new-password" placeholder="Create a password" aria-describedby="regPassHelp" required>
+                  <div id="regPassHelp" class="form-text">6+ characters, letters and numbers</div>
+                </div>
+                <div class="col-sm-6">
+                  <label for="regPass2" class="form-label">Confirm password <span class="text-danger">*</span></label>
+                  <input id="regPass2" class="form-control" type="password" autocomplete="new-password" placeholder="Re-enter your password" required>
+                </div>
               </div>
-              <button class="btn btn-primary btn-block" type="submit">Create account</button>
+              <button class="btn btn-primary w-100 mt-4" type="submit">Create account</button>
             </form>
           </div>
         </div>

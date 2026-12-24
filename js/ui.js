@@ -1,15 +1,3 @@
-/* =====================================================================
-   CivicLens - ui.js
-   Shared interface helpers used by all three portals:
-     - icons, toasts, modals, confirm dialog
-     - status badges, report cards, the report detail panel
-     - the portal "shell": sidebar menu, page switching, notification bell
-       and live refresh when another tab changes the data.
-   ===================================================================== */
-
-/* ---------------------------------------------------------------------
-   ICONS (small inline SVGs, no icon library needed)
-   --------------------------------------------------------------------- */
 const ICON_PATHS = {
   dashboard: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
@@ -42,27 +30,19 @@ const ICON_PATHS = {
   map: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6z"/><path d="M9 4v14M15 6v14"/>'
 };
 
-// Return an inline SVG icon by name.
 function icon(name, size) {
   size = size || 18;
   return '<svg class="icon" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICON_PATHS[name] || "") + "</svg>";
 }
 
-// Replace every <i data-icon="name"></i> placeholder in the page with its SVG.
 function renderIcons(root) {
   (root || document).querySelectorAll("[data-icon]").forEach(function (el) {
     el.outerHTML = icon(el.getAttribute("data-icon"), el.getAttribute("data-size"));
   });
 }
 
-/* ---------------------------------------------------------------------
-   SMALL HELPERS
-   --------------------------------------------------------------------- */
-
-// Shortcut for document.getElementById.
 function $(id) { return document.getElementById(id); }
 
-// Fill a <select> with options. placeholder adds a first "All ..." style option.
 function fillSelect(select, values, placeholder, selected) {
   let html = placeholder ? '<option value="">' + escapeHTML(placeholder) + "</option>" : "";
   values.forEach(function (v) {
@@ -73,28 +53,23 @@ function fillSelect(select, values, placeholder, selected) {
   select.innerHTML = html;
 }
 
-// CSS-friendly name for a status, e.g. "In Progress" -> "in-progress".
 function statusSlug(status) {
   return String(status).toLowerCase().replace(/\s+/g, "-");
 }
 
-// Coloured pill showing a status (dot + text, so it never relies on colour alone).
 function statusBadge(status) {
   return '<span class="badge badge-' + statusSlug(status) + '"><span class="badge-dot"></span>' + escapeHTML(status) + "</span>";
 }
 
-// Small "12 supporters" chip.
 function supportersChip(report) {
   const n = report.supporterCount || 0;
   return '<span class="chip chip-support" title="Citizens supporting this issue">' + icon("heart", 14) + n + (n === 1 ? " supporter" : " supporters") + "</span>";
 }
 
-// Friendly empty state box.
 function emptyState(title, text) {
   return '<div class="empty">' + icon("inbox", 32) + "<strong>" + escapeHTML(title) + "</strong>" + (text ? "<p>" + escapeHTML(text) + "</p>" : "") + "</div>";
 }
 
-// Show a short message at the bottom of the screen. type: success | error | info
 function toast(message, type) {
   let box = $("toasts");
   if (!box) {
@@ -113,18 +88,12 @@ function toast(message, type) {
   setTimeout(function () { item.remove(); }, 4300);
 }
 
-// Show an inline message inside a form (e.g. <div class="form-msg" id="x">).
 function showFormMessage(element, message, type) {
   element.className = "form-msg " + (type || "error");
   element.innerHTML = message ? icon(type === "success" ? "check" : "alert", 16) + "<span>" + escapeHTML(message) + "</span>" : "";
   element.hidden = !message;
 }
 
-/* ---------------------------------------------------------------------
-   MODAL + CONFIRM DIALOG
-   --------------------------------------------------------------------- */
-
-// Open the shared modal. Returns the modal body element so callers can bind events.
 function openModal(title, bodyHTML, size) {
   let overlay = $("modal");
   if (!overlay) {
@@ -148,7 +117,6 @@ function openModal(title, bodyHTML, size) {
   return $("modalBody");
 }
 
-// Close the shared modal.
 function closeModal() {
   const overlay = $("modal");
   if (!overlay) return;
@@ -157,12 +125,10 @@ function closeModal() {
   if (typeof overlay.onclose === "function") { const fn = overlay.onclose; overlay.onclose = null; fn(); }
 }
 
-// Is the modal currently open?
 function isModalOpen() {
   return !!($("modal") && $("modal").classList.contains("open"));
 }
 
-// A friendly yes/no dialog (instead of the browser's confirm()). Returns a Promise<boolean>.
 function confirmDialog(title, message, okLabel, danger) {
   return new Promise(function (resolve) {
     const body = openModal(title, '<p class="confirm-text">' + escapeHTML(message) + "</p>" +
@@ -175,7 +141,6 @@ function confirmDialog(title, message, okLabel, danger) {
   });
 }
 
-// Ask for a reason (used for "Reject with reason"). Returns Promise<string|null>.
 function askReason(title, label, okLabel) {
   return new Promise(function (resolve) {
     const body = openModal(title,
@@ -197,12 +162,6 @@ function askReason(title, label, okLabel) {
   });
 }
 
-/* ---------------------------------------------------------------------
-   REPORT CARDS + DETAIL PANEL
-   --------------------------------------------------------------------- */
-
-// Photo card used in Community and the officer portal.
-// options.footer = extra HTML (buttons) placed at the bottom of the card.
 function reportCard(report, options) {
   options = options || {};
   return '<article class="report-card" data-report="' + escapeHTML(report.id) + '">' +
@@ -218,7 +177,6 @@ function reportCard(report, options) {
     "</div></article>";
 }
 
-// Compact row used in lists (dashboards, My Reports).
 function reportRow(report) {
   return '<button class="report-row" data-open="' + escapeHTML(report.id) + '">' +
     '<img src="' + escapeHTML(report.image) + '" alt="" loading="lazy">' +
@@ -227,14 +185,13 @@ function reportRow(report) {
     '<span class="report-row-side">' + statusBadge(report.status) + supportersChip(report) + "</span></button>";
 }
 
-// The 4-step progress bar: Pending -> Assigned -> In Progress -> Resolved.
 function statusStepper(report) {
   if (report.status === "Rejected") {
     return '<div class="reject-box">' + icon("x", 20) + "<div><strong>Rejected</strong><p>" + escapeHTML(report.rejectReason || "No reason given.") + "</p></div></div>";
   }
   const steps = ["Pending", "Assigned", "In Progress", "Resolved"];
   const current = steps.indexOf(report.status);
-  const finished = report.status === "Resolved";       // every step is done once resolved
+  const finished = report.status === "Resolved";
   return '<ol class="stepper">' + steps.map(function (s, i) {
     const done = i < current || finished;
     const state = done ? "done" : i === current ? "current" : "";
@@ -242,7 +199,6 @@ function statusStepper(report) {
   }).join("") + "</ol>";
 }
 
-// History timeline (who, what, when).
 function historyTimeline(report) {
   return '<ul class="timeline">' + report.history.slice().reverse().map(function (h) {
     return '<li class="tl-' + statusSlug(h.status) + '"><span class="tl-dot"></span><div>' +
@@ -251,7 +207,6 @@ function historyTimeline(report) {
   }).join("") + "</ul>";
 }
 
-// Comment thread between citizen, officer and admin.
 function commentList(report) {
   if (!report.comments.length) return '<p class="muted small">No comments yet.</p>';
   return '<ul class="comments">' + report.comments.map(function (c) {
@@ -260,8 +215,6 @@ function commentList(report) {
   }).join("") + "</ul>";
 }
 
-// Build the full detail view of a report.
-// options: { viewer, showCitizen, allowComment, actionsHTML: function(report) -> html }
 function reportDetailHTML(report, options) {
   const reporter = getUserById(report.reportedBy);
   const officer = report.assignedOfficer ? getUserById(report.assignedOfficer) : null;
@@ -296,7 +249,6 @@ function reportDetailHTML(report, options) {
       (supporters.length ? '<p class="detail-text">' + supporters.map(escapeHTML).join(", ") + "</p>" : '<p class="muted small">No supporters yet.</p>');
   }
 
-  // actionsHTML is a function so the buttons always match the report's latest status.
   const actions = typeof options.actionsHTML === "function" ? options.actionsHTML(report) : options.actionsHTML;
   if (actions) html += '<div class="detail-actions">' + actions + "</div>";
 
@@ -311,14 +263,11 @@ function reportDetailHTML(report, options) {
   return html;
 }
 
-// Open a report in the modal. Re-renders itself after a comment or an action.
-// options.bind(report, body, rerender) lets each portal wire up its own action buttons.
 function openReportDetail(reportId, options) {
   const report = getReportById(reportId);
   if (!report) { toast("This report no longer exists.", "error"); return; }
   const body = openModal(report.title, reportDetailHTML(report, options), "lg");
 
-  // Redraw after a change but keep the same scroll position inside the modal.
   const rerender = function () {
     const scroll = $("modalBody").scrollTop;
     openReportDetail(reportId, options);
@@ -340,30 +289,21 @@ function openReportDetail(reportId, options) {
   if (options.bind) options.bind(report, body, rerender);
 }
 
-// Make every [data-open] element inside a container open the report detail.
 function bindOpenButtons(container, opener) {
   container.querySelectorAll("[data-open]").forEach(function (el) {
     el.addEventListener("click", function () { opener(el.getAttribute("data-open")); });
   });
 }
 
-/* ---------------------------------------------------------------------
-   PORTAL SHELL: menu, page switching, bell, live refresh
-   --------------------------------------------------------------------- */
-
-// Set up a portal page.
-// config = { user, views: { name: renderFunction }, defaultView, badges: function, onNotification: function }
 function setupPortal(config) {
   const user = config.user;
   renderIcons();
   fillUserLabels(user);
 
-  // Logout buttons.
   document.querySelectorAll("[data-logout]").forEach(function (btn) { btn.addEventListener("click", logout); });
   return startPortal(config);
 }
 
-// Put the user's name, initials and role line everywhere they are shown.
 function fillUserLabels(user) {
   document.querySelectorAll("[data-user-name]").forEach(function (el) { el.textContent = user.name; });
   document.querySelectorAll("[data-user-sub]").forEach(function (el) {
@@ -374,16 +314,13 @@ function fillUserLabels(user) {
   });
 }
 
-// Menu, page switching, badges, bell and live refresh (called by setupPortal).
 function startPortal(config) {
   const user = config.user;
 
-  // Mobile menu open/close.
   const sidebar = $("sidebar");
   $("menuBtn").addEventListener("click", function () { document.body.classList.toggle("nav-open"); });
   $("navBackdrop").addEventListener("click", function () { document.body.classList.remove("nav-open"); });
 
-  // Page switching using the URL hash (#dashboard, #reports ...), so refresh keeps the page.
   function currentView() {
     const name = window.location.hash.replace("#", "");
     return config.views[name] ? name : config.defaultView;
@@ -399,14 +336,12 @@ function startPortal(config) {
     document.body.classList.remove("nav-open");
     config.views[name]();
     updateBadges();
-    // Replay the entrance animation and count the stat numbers up.
     const view = $("view-" + name);
     view.classList.remove("view-enter"); void view.offsetWidth; view.classList.add("view-enter");
     view.querySelectorAll(".stat strong").forEach(function (el) { countUp(el, parseInt(el.textContent, 10) || 0); });
   }
   window.addEventListener("hashchange", function () { show(currentView()); window.scrollTo(0, 0); });
 
-  // Small count badges on menu items + the bell.
   function updateBadges() {
     const counts = config.badges ? config.badges() : {};
     sidebar.querySelectorAll("[data-badge]").forEach(function (el) {
@@ -419,7 +354,6 @@ function startPortal(config) {
     $("bellCount").hidden = unread === 0;
   }
 
-  // Notification bell dropdown.
   const bellBtn = $("bellBtn");
   const bellMenu = $("bellMenu");
   function renderBell() {
@@ -452,7 +386,7 @@ function startPortal(config) {
     if (!bellMenu.hidden && !bellMenu.contains(e.target)) { bellMenu.hidden = true; bellBtn.setAttribute("aria-expanded", "false"); }
   });
 
-  // Live refresh: when ANOTHER tab changes the data, update this page too.
+  // Another tab changed the data, so redraw this page too.
   window.addEventListener("storage", function (e) {
     if (e.key && e.key.indexOf("civiclens_") !== 0) return;
     const me = getUserById(user.id);
@@ -463,7 +397,6 @@ function startPortal(config) {
     if (!typing && !isModalOpen() && !formView) config.views[currentView()]();
   });
 
-  // A user who opened another role's page was sent here: tell them why.
   if (window.location.hash === "#denied") {
     history.replaceState(null, "", window.location.pathname);
     setTimeout(function () { toast("You do not have access to that portal.", "error"); }, 200);
@@ -473,7 +406,6 @@ function startPortal(config) {
   return { show: function (name) { if (window.location.hash === "#" + name) show(name); else window.location.hash = name; }, refreshBadges: updateBadges, current: currentView };
 }
 
-// Draw a simple horizontal bar chart (no library). data = [{ label, value }]
 function barChart(container, data, unit) {
   const max = Math.max.apply(null, data.map(function (d) { return d.value; }).concat([1]));
   if (!data.length) { container.innerHTML = emptyState("No data yet"); return; }
@@ -486,25 +418,19 @@ function barChart(container, data, unit) {
   }).join("") + "</ul>";
 }
 
-/* ---------------------------------------------------------------------
-   MOTION HELPERS (count-up numbers + reveal on scroll)
-   --------------------------------------------------------------------- */
-
-// True when the user asked the system for less motion.
 function prefersLessMotion() {
   return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-// Count a number up from 0 to target (eased), e.g. 0 -> 22. Starts when the number is on screen.
 function countUp(el, target, duration) {
-  duration = duration || 2000;   // 2 seconds: slow enough to watch, quick enough not to drag
+  duration = duration || 2000;
   if (prefersLessMotion() || !target) { el.textContent = target; return; }
   el.textContent = "0";
   const run = function () {
     const start = performance.now();
     const step = function (now) {
       const t = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - t, 3);                 // ease-out cubic: fast start, soft finish
+      const eased = 1 - Math.pow(1 - t, 3);
       el.textContent = Math.round(target * eased);
       if (t < 1) requestAnimationFrame(step);
     };
@@ -517,7 +443,6 @@ function countUp(el, target, duration) {
   watcher.observe(el);
 }
 
-// Fade + slide in every .reveal element the first time it scrolls into view.
 function initReveal(root) {
   const items = (root || document).querySelectorAll(".reveal:not(.in)");
   if (prefersLessMotion() || !("IntersectionObserver" in window)) { items.forEach(function (el) { el.classList.add("in"); }); return; }

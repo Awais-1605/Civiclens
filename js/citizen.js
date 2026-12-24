@@ -1,30 +1,17 @@
-/* =====================================================================
-   CivicLens - citizen.js
-   Citizen portal: Dashboard | Report an Issue | My Reports | Community | Profile
-   ===================================================================== */
-
-// Stop here (and leave the page) if this is not a logged-in citizen.
 let currentUser = requireRole("citizen");
 
-// Page state.
-let pendingImage = null;          // { image, imageHash } of the photo chosen in the form
-let myStatusFilter = "";          // My Reports filter
+let pendingImage = null;
+let myStatusFilter = "";
 let communityCity = currentUser ? currentUser.city : "";
 let portal = null;
-let reportMap = null;             // Leaflet map in the report form
-let reportPin = null;             // the marker on that map
-let pickedSpot = null;            // { lat, lng } of the pin, or null
+let reportMap = null;
+let reportPin = null;
+let pickedSpot = null;
 
-/* ---------------------------------------------------------------------
-   Helpers
-   --------------------------------------------------------------------- */
-
-// Reports created by the logged-in citizen, newest first.
 function getMyReports() {
   return getReports().filter(function (r) { return r.reportedBy === currentUser.id; }).sort(newestFirst);
 }
 
-// Open a report in the detail modal (citizen view).
 function openCitizenReport(reportId) {
   const report = getReportById(reportId);
   if (!report) return;
@@ -32,7 +19,7 @@ function openCitizenReport(reportId) {
   openReportDetail(reportId, {
     viewer: currentUser,
     showCitizen: false,
-    allowComment: isMine,                       // the reporter can reply to officer updates
+    allowComment: isMine,
     actionsHTML: function (r) { return supportButtonHTML(r, false); },
     bind: function (r, body, rerender) {
       const btn = body.querySelector("[data-support]");
@@ -42,7 +29,6 @@ function openCitizenReport(reportId) {
   });
 }
 
-// The "Support this issue" button (or a disabled state explaining why not).
 function supportButtonHTML(report, small) {
   const size = small ? " btn-sm" : "";
   if (report.reportedBy === currentUser.id) return '<button class="btn btn-ghost' + size + '" disabled>' + icon("user", 16) + "Your report</button>";
@@ -51,7 +37,6 @@ function supportButtonHTML(report, small) {
   return '<button class="btn btn-primary' + size + '" data-support="' + escapeHTML(report.id) + '">' + icon("heart", 16) + "Support this issue</button>";
 }
 
-// Add the current citizen as a supporter.
 function supportReport(reportId) {
   try {
     if (addSupporter(reportId, currentUser)) toast("Thanks! Your support was added.", "success");
@@ -59,7 +44,6 @@ function supportReport(reportId) {
   } catch (err) { toast(err.message, "error"); }
 }
 
-// Re-draw whichever page is open (after a change).
 function refreshCurrentView() {
   if (!portal) return;
   const name = portal.current();
@@ -67,11 +51,6 @@ function refreshCurrentView() {
   portal.refreshBadges();
 }
 
-/* ---------------------------------------------------------------------
-   Dashboard
-   --------------------------------------------------------------------- */
-
-// Draw the citizen dashboard: counts + recent reports + active issues in their city.
 function renderDashboard() {
   const mine = getMyReports();
   const count = function (statuses) { return mine.filter(function (r) { return statuses.indexOf(r.status) !== -1; }).length; };
@@ -95,16 +74,10 @@ function renderDashboard() {
   bindOpenButtons($("view-dashboard"), openCitizenReport);
 }
 
-// One stat card.
 function statCard(kind, iconName, value, label) {
   return '<div class="stat ' + kind + '"><span class="stat-icon">' + icon(iconName, 20) + "</span><div><strong>" + value + "</strong><span>" + label + "</span></div></div>";
 }
 
-/* ---------------------------------------------------------------------
-   Report an Issue
-   --------------------------------------------------------------------- */
-
-// Prepare the report form (dropdowns + defaults). Called each time the page opens.
 function renderReportForm() {
   const category = $("rCategory").value;
   fillSelect($("rCategory"), getCategoryNames(), "Choose category", category);
@@ -112,18 +85,15 @@ function renderReportForm() {
   setupReportMap();
 }
 
-/* ---- Map (Leaflet + OpenStreetMap) ---- */
-
-// Where the map starts for each city (latitude, longitude).
 const CITY_CENTERS = {
   Islamabad: [33.6844, 73.0479], Rawalpindi: [33.5651, 73.0169], Lahore: [31.5204, 74.3587],
   Karachi: [24.8607, 67.0011], Peshawar: [34.0151, 71.5249], Quetta: [30.1798, 66.9750]
 };
 const PAKISTAN_CENTER = [30.3753, 69.3451];
 
-// Create the map the first time the form opens.
 function setupReportMap() {
-  if (typeof L === "undefined") { $("mapField").hidden = true; return; }   // no internet: map library not loaded
+  // Leaflet did not load (no internet), so hide the map.
+  if (typeof L === "undefined") { $("mapField").hidden = true; return; }
   if (!reportMap) {
     reportMap = L.map("reportMap").setView(CITY_CENTERS[currentUser.city] || PAKISTAN_CENTER, 12);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -131,10 +101,10 @@ function setupReportMap() {
     }).addTo(reportMap);
     reportMap.on("click", function (e) { placePin(e.latlng.lat, e.latlng.lng, ""); });
   }
-  setTimeout(function () { reportMap.invalidateSize(); }, 100);   // the page was hidden, so let Leaflet re-measure it
+  // The page was hidden when the map was made, so let Leaflet measure it again.
+  setTimeout(function () { reportMap.invalidateSize(); }, 100);
 }
 
-// Put (or move) the pin, zoom to it and fill in the address.
 function placePin(lat, lng, accuracyNote) {
   pickedSpot = { lat: lat, lng: lng };
   if (reportPin) reportPin.setLatLng([lat, lng]);
@@ -143,8 +113,6 @@ function placePin(lat, lng, accuracyNote) {
   fillAddressFromPin(lat, lng, accuracyNote);
 }
 
-// Turn the pin's coordinates into a street address (OpenStreetMap "reverse geocoding")
-// and copy it into the Area and City fields.
 function fillAddressFromPin(lat, lng, accuracyNote) {
   $("mapHint").textContent = "Finding the address...";
   fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&lat=" + lat + "&lon=" + lng)
@@ -153,7 +121,6 @@ function fillAddressFromPin(lat, lng, accuracyNote) {
       const a = place.address || {};
       const parts = [a.road, a.neighbourhood || a.suburb || a.quarter || a.village].filter(Boolean);
       $("rArea").value = (parts.join(", ") || place.display_name || "").slice(0, 100);
-      // Select the city if the address names one of our cities.
       const placeText = [a.city, a.town, a.county, a.state_district, a.state].join(" ").toLowerCase();
       const city = getCities().find(function (c) { return placeText.indexOf(c.toLowerCase()) !== -1; });
       if (city) $("rCity").value = city;
@@ -165,7 +132,6 @@ function fillAddressFromPin(lat, lng, accuracyNote) {
     });
 }
 
-// "Use my location": ask the browser for the most accurate position it can give.
 function useMyLocation() {
   if (!navigator.geolocation || !reportMap) { $("mapHint").textContent = "Location is not available in this browser. Click on the map instead."; return; }
   $("mapHint").textContent = "Getting your location...";
@@ -178,14 +144,12 @@ function useMyLocation() {
   }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
 }
 
-// Remove the pin (after submit or Clear).
 function clearPin() {
   pickedSpot = null;
   if (reportPin) { reportPin.remove(); reportPin = null; }
   $("mapHint").textContent = "Click on the map to drop a pin, or use your current location. The address fills in automatically.";
 }
 
-// When a photo is chosen: check it, hash it, compress it and show a preview.
 async function handlePhotoChosen() {
   const file = $("rImage").files[0];
   if (!file) return;
@@ -202,7 +166,6 @@ async function handlePhotoChosen() {
   }
 }
 
-// Remove the chosen photo from the form.
 function clearPhoto() {
   pendingImage = null;
   $("rImage").value = "";
@@ -212,7 +175,6 @@ function clearPhoto() {
   $("uploadHint").innerHTML = icon("camera", 30) + "<strong>Click or drag a photo here</strong><span>JPG, PNG or WEBP, up to 10 MB</span>";
 }
 
-// Check the form fields. Returns an error message or "".
 function validateReportForm() {
   if ($("rTitle").value.trim().length < 5) return "Please write a title (at least 5 characters).";
   if (!$("rCategory").value) return "Please choose a category.";
@@ -223,7 +185,6 @@ function validateReportForm() {
   return "";
 }
 
-// Submit the report (or add support when it is a duplicate).
 function handleReportSubmit(event) {
   event.preventDefault();
   const msg = $("reportMsg");
@@ -258,7 +219,6 @@ function handleReportSubmit(event) {
   portal.refreshBadges();
 }
 
-// Clear the form after a successful submit (keeps the message visible).
 function resetReportForm() {
   $("rTitle").value = "";
   $("rArea").value = "";
@@ -269,13 +229,7 @@ function resetReportForm() {
   clearPin();
 }
 
-/* ---------------------------------------------------------------------
-   My Reports
-   --------------------------------------------------------------------- */
-
-// Draw "My Reports": every report with status, timeline and the latest officer reply.
 function renderMyReports() {
-  // Remember which reports have unread updates, then mark them as seen.
   const unreadIds = {};
   getUserNotifications(currentUser.id).forEach(function (n) { if (!n.read && n.reportId) unreadIds[n.reportId] = true; });
   markNotificationsRead(currentUser.id);
@@ -291,7 +245,6 @@ function renderMyReports() {
     const officer = r.assignedOfficer ? getUserById(r.assignedOfficer) : null;
     const reply = r.comments.filter(function (c) { return c.role !== "citizen"; }).slice(-1)[0];
     const lastStep = r.history[r.history.length - 1];
-    // Show whichever is newer: the last officer/admin comment or the last status change.
     const replyIsNewer = reply && new Date(reply.createdAt) >= new Date(lastStep.at);
     const update = replyIsNewer ? "<strong>Latest reply · " + escapeHTML(reply.name) + " (" + reply.role + ") · " + timeAgo(reply.createdAt) + "</strong>" + escapeHTML(reply.text)
       : "<strong>Latest update · " + timeAgo(lastStep.at) + "</strong>" + escapeHTML(lastStep.note || lastStep.status);
@@ -311,13 +264,8 @@ function renderMyReports() {
   bindOpenButtons($("myReportsList"), openCitizenReport);
 }
 
-/* ---------------------------------------------------------------------
-   Community
-   --------------------------------------------------------------------- */
-
-// Draw the Community page: only the selected city's issues, with filters.
 function renderCommunity() {
-  if (getCities().indexOf(communityCity) === -1) communityCity = getCities()[0] || "";   // city was removed by the admin
+  if (getCities().indexOf(communityCity) === -1) communityCity = getCities()[0] || "";
   fillSelect($("communityCity"), getCities(), "", communityCity);
   if (!$("communityCategory").options.length) {
     fillSelect($("communityCategory"), getCategoryNames(), "All categories");
@@ -349,11 +297,6 @@ function renderCommunity() {
   });
 }
 
-/* ---------------------------------------------------------------------
-   Profile
-   --------------------------------------------------------------------- */
-
-// Fill the profile form with the saved values.
 function renderProfile() {
   currentUser = getUserById(currentUser.id);
   $("pUser").value = currentUser.username;
@@ -366,7 +309,6 @@ function renderProfile() {
   showFormMessage($("passwordMsg"), "");
 }
 
-// Save name, phone, city and email.
 function handleProfileSave(event) {
   event.preventDefault();
   const msg = $("profileMsg");
@@ -382,7 +324,6 @@ function handleProfileSave(event) {
   showFormMessage(msg, "Your profile has been saved.", "success");
 }
 
-// Change password after checking the current one.
 function handlePasswordChange(event) {
   event.preventDefault();
   const msg = $("passwordMsg");
@@ -396,11 +337,6 @@ function handlePasswordChange(event) {
   showFormMessage(msg, "Password updated.", "success");
 }
 
-/* ---------------------------------------------------------------------
-   Start the portal
-   --------------------------------------------------------------------- */
-
-// The pages of this portal and the function that draws each one.
 const views = {
   "dashboard": renderDashboard,
   "report": renderReportForm,
@@ -409,14 +345,12 @@ const views = {
   "profile": renderProfile
 };
 
-// Connect all buttons and inputs that only need to be set up once.
 function bindCitizenEvents() {
   $("reportForm").addEventListener("submit", handleReportSubmit);
   $("reportForm").addEventListener("reset", function () { setTimeout(function () { clearPhoto(); clearPin(); $("descCount").textContent = "0"; showFormMessage($("reportMsg"), ""); fillSelect($("rCity"), getCities(), "Choose city", currentUser.city); }, 0); });
   $("rImage").addEventListener("change", handlePhotoChosen);
   $("removePhoto").addEventListener("click", clearPhoto);
   $("useLocation").addEventListener("click", useMyLocation);
-  // Changing the city moves the map there (unless a pin is already placed).
   $("rCity").addEventListener("change", function () {
     if (reportMap && !pickedSpot && CITY_CENTERS[$("rCity").value]) reportMap.setView(CITY_CENTERS[$("rCity").value], 12);
   });

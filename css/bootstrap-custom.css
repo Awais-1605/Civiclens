@@ -1,13 +1,3 @@
-/* =====================================================================
-   CivicLens - bootstrap-custom.css
-   Loaded only on index.html, after bootstrap.min.css and style.css.
-   Part A: gives Bootstrap's form pieces the CivicLens colours.
-   Part B: Bootstrap shares some class names with our own CSS
-           (.btn, .nav-link, .badge, .modal, .toast and headings), so these
-           rules keep the rest of the landing page looking as before.
-   ===================================================================== */
-
-/* ---------- A. Bootstrap forms in CivicLens colours ---------- */
 .auth-card .form-label { font-weight: 600; color: var(--navy-2); }
 
 .auth-card .form-control:focus,
@@ -16,7 +6,6 @@
   box-shadow: 0 0 0 .25rem rgba(244, 119, 33, .2);
 }
 
-/* The "Show / Hide" button next to the password box */
 .auth-card .btn-outline-secondary {
   --bs-btn-color: var(--navy-3);
   --bs-btn-border-color: var(--bs-border-color);
@@ -32,7 +21,6 @@
   padding-right: 14px;
 }
 
-/* Bootstrap colour variables for the button variants used on this page */
 .btn-primary {
   --bs-btn-color: #fff;              --bs-btn-bg: var(--orange);
   --bs-btn-border-color: transparent;
@@ -67,27 +55,20 @@
   --bs-btn-active-border-color: transparent;
 }
 
-/* ---------- B. Keep the rest of the page as it was ---------- */
-/* Our orange keyboard-focus ring instead of Bootstrap's blue glow */
 .btn:focus-visible,
 .site-nav .nav-link:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; box-shadow: none; }
 
-/* Header links: Bootstrap turns a clicked (focused) link blue */
 .site-nav .nav-link { --bs-nav-link-hover-color: var(--muted); }
 
-/* Headings: Bootstrap makes them thinner (500) and resizes them */
 h1, h2, h3, h4 { font-weight: 700; }
 h1 { font-size: 2em; }
 h2 { font-size: 1.5em; }
 h3 { font-size: 1.17em; }
 h4 { font-size: 1em; }
 
-/* Status badges on the report cards */
 .badge { line-height: 1.5; }
 
-/* Our pop-up dialog (Reset data): Bootstrap's .modal is a full-screen fixed box */
 .modal { position: relative; top: auto; left: auto; z-index: auto; height: auto; }
 
-/* Our toast messages: Bootstrap hides any .toast without a "show" class */
 .toast:not(.show) { display: flex; }
 .toast { width: auto; border: 0; }

@@ -1,13 +1,3 @@
-/* =====================================================================
-   CivicLens - style.css
-   One shared stylesheet for the landing page and all three portals.
-   Sections: 1 Variables  2 Base  3 Buttons & forms  4 Landing/login
-             5 Portal layout  6 Cards & stats  7 Reports  8 Tables
-             9 Detail panel  10 Modal/toast  11 Chat  12 Charts
-             13 Responsive
-   ===================================================================== */
-
-/* ---------- 1. Variables (change colours here) ---------- */
 :root {
   --navy: #14243b;
   --navy-2: #1e3352;
@@ -23,7 +13,6 @@
   --success: #1c7a48;
   --danger: #c0352b;
 
-  /* status colours: background / text */
   --pending-bg: #eef1f5;   --pending: #46536a;
   --assigned-bg: #e8f0fc;  --assigned: #1e4fa6;
   --progress-bg: #fdf3e1;  --progress: #92590a;
@@ -38,11 +27,11 @@
   --sidebar-w: 248px;
 }
 
-/* ---------- 2. Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; font-family: var(--font); font-size: 15px; line-height: 1.5; color: var(--text); background: var(--bg); }
-body.is-loading { visibility: hidden; }             /* hidden until the role guard passes */
+/* Stays hidden until the role check lets the user in */
+body.is-loading { visibility: hidden; }
 body.modal-open { overflow: hidden; }
 h1, h2, h3, h4 { margin: 0; line-height: 1.25; letter-spacing: -.01em; }
 p { margin: 0; }
@@ -58,7 +47,6 @@ button { font: inherit; color: inherit; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .mt { margin-top: 16px; }
 
-/* ---------- 3. Buttons & forms ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   padding: 10px 16px; border-radius: var(--radius-sm); border: 1px solid transparent;
@@ -112,7 +100,6 @@ input[readonly] { background: var(--bg); color: var(--muted); }
 .password-wrap input { padding-right: 64px; }
 .password-toggle { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: 0; color: var(--navy-3); font-size: 12px; font-weight: 600; cursor: pointer; padding: 4px 6px; }
 
-/* image upload box */
 .report-map { height: 260px; border: 1px solid var(--border); border-radius: var(--radius); z-index: 0; }
 .map-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
 .upload { border: 2px dashed #c7d0dc; border-radius: var(--radius); background: #fafbfd; padding: 18px; text-align: center; cursor: pointer; transition: border-color .15s, background .15s; position: relative; }
@@ -124,7 +111,6 @@ input[readonly] { background: var(--bg); color: var(--muted); }
 .upload-preview img { width: 100%; max-height: 280px; object-fit: cover; border-radius: var(--radius-sm); }
 .upload-preview .btn { position: absolute; top: 8px; right: 8px; z-index: 2; }
 
-/* ---------- 4. Landing + login page ---------- */
 .site-header { position: sticky; top: 0; z-index: 20; background: rgba(255, 255, 255, .92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
 .site-header .inner { max-width: 1180px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; color: var(--navy); text-decoration: none; letter-spacing: -.02em; }
@@ -173,7 +159,6 @@ input[readonly] { background: var(--bg); color: var(--muted); }
 .site-footer { border-top: 1px solid var(--border); background: #fff; }
 .site-footer .inner { max-width: 1180px; margin: 0 auto; padding: 20px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
 
-/* ---------- 5. Portal layout ---------- */
 .app { display: grid; grid-template-columns: var(--sidebar-w) 1fr; min-height: 100vh; }
 .sidebar { background: var(--navy); color: #c9d3e1; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; padding: 18px 14px; overflow-y: auto; z-index: 40; }
 .sidebar .brand { color: #fff; padding: 2px 8px 18px; }
@@ -211,7 +196,6 @@ input[readonly] { background: var(--bg); color: var(--muted); }
 .topbar-user { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
 .content { padding: 24px 28px 48px; width: 100%; max-width: 1280px; }
 
-/* ---------- 6. Cards & stats ---------- */
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; }
 .card + .card { margin-top: 20px; }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
@@ -224,7 +208,7 @@ input[readonly] { background: var(--bg); color: var(--muted); }
 .grid-2 .card + .card { margin-top: 0; }
 .grid-main-side { display: grid; grid-template-columns: 1.6fr 1fr; gap: 20px; align-items: start; }
 .grid-main-side .card + .card { margin-top: 0; }
-.grid-2 > *, .grid-main-side > * { min-width: 0; }   /* lets long titles shrink instead of overflowing */
+.grid-2 > *, .grid-main-side > * { min-width: 0; }
 
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-bottom: 20px; }
 .stats-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
@@ -261,7 +245,6 @@ input[readonly] { background: var(--bg); color: var(--muted); }
 .empty strong { color: var(--navy-2); }
 .empty p { font-size: 14px; max-width: 360px; }
 
-/* filter bar */
 .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
 .filters > * { flex: 1 1 150px; }
 .filters .search { position: relative; flex: 2 1 220px; }
@@ -279,7 +262,6 @@ input[readonly] { background: var(--bg); color: var(--muted); }
 .segmented button { border: 0; background: transparent; padding: 6px 12px; border-radius: 7px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
 .segmented button.active { background: var(--navy); color: #fff; }
 
-/* ---------- 7. Reports (cards + rows) ---------- */
 .report-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
 .report-card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; transition: box-shadow .15s, transform .15s; }
 .report-card:hover { box-shadow: 0 6px 22px rgba(20, 36, 59, .12); transform: translateY(-2px); }
@@ -306,7 +288,6 @@ input[readonly] { background: var(--bg); color: var(--muted); }
 .report-row-main strong { font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .report-row-side { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
 
-/* My Reports: expanded card with timeline */
 .my-report { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); display: grid; grid-template-columns: 200px 1fr; overflow: hidden; }
 .my-report + .my-report { margin-top: 16px; }
 .my-report > img { width: 100%; height: 100%; min-height: 180px; object-fit: cover; }
@@ -317,7 +298,6 @@ input[readonly] { background: var(--bg); color: var(--muted); }
 .latest-update {background: var(--bg); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 14px; border-left: 3px solid var(--orange); }
 .latest-update strong { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); display: block; margin-bottom: 2px; }
 
-/* ---------- 8. Tables ---------- */
 .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
@@ -331,7 +311,6 @@ td .cell-title { font-weight: 600; max-width: 260px; overflow: hidden; text-over
 .row-actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: nowrap; }
 .workload { display: flex; gap: 6px; flex-wrap: wrap; }
 
-/* ---------- 9. Report detail panel ---------- */
 .detail-photos { display: grid; gap: 12px; margin-bottom: 14px; }
 .detail-photos.two { grid-template-columns: 1fr 1fr; }
 .detail-photos figure { margin: 0; position: relative; background: #0f1b2d; border-radius: var(--radius-sm); overflow: hidden; }
@@ -388,7 +367,6 @@ td .cell-title { font-weight: 600; max-width: 260px; overflow: hidden; text-over
 .comment-form { display: flex; gap: 8px; align-items: flex-end; }
 .comment-form textarea { flex: 1; }
 
-/* ---------- 10. Modal + toast ---------- */
 .modal-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(15, 27, 45, .55); display: none; align-items: center; justify-content: center; padding: 24px 16px; }
 .modal-overlay.open { display: flex; animation: fade .15s ease; }
 .modal { background: #fff; border-radius: 16px; width: 100%; max-width: 560px; max-height: calc(100vh - 48px); display: flex; flex-direction: column; box-shadow: var(--shadow-lg); animation: pop .18s ease; overflow: hidden; }
@@ -408,7 +386,6 @@ td .cell-title { font-weight: 600; max-width: 260px; overflow: hidden; text-over
 .toast-error .icon { color: #ffb4ad; }
 .toast.hide { opacity: 0; transform: translateY(8px); }
 
-/* ---------- 11. Chat (messages) ---------- */
 .chat-layout { display: grid; grid-template-columns: 280px 1fr; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; overflow: hidden; min-height: 520px; box-shadow: var(--shadow); }
 .chat-list { border-right: 1px solid var(--border); overflow-y: auto; max-height: 620px; }
 .chat-list button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 12px 14px; border: 0; border-bottom: 1px solid var(--border); background: #fff; cursor: pointer; }
@@ -429,7 +406,6 @@ td .cell-title { font-weight: 600; max-width: 260px; overflow: hidden; text-over
 .chat-form textarea { flex: 1; }
 .chat-single { grid-template-columns: 1fr; }
 
-/* ---------- 12. Charts (simple CSS bars) ---------- */
 .bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .bars li { display: grid; grid-template-columns: 150px 1fr 36px; gap: 10px; align-items: center; font-size: 13.5px; }
 .bar-label { color: var(--navy-2); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -438,7 +414,6 @@ td .cell-title { font-weight: 600; max-width: 260px; overflow: hidden; text-over
 .bars li:hover .bar-fill { background: var(--orange); }
 .bar-value { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--navy); }
 
-/* list of items with remove buttons (categories/cities) */
 .tag-list { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .tag-list li { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: #fff; }
 .tag-list li > span { flex: 1; font-weight: 600; font-size: 14px; }
@@ -450,7 +425,6 @@ td .cell-title { font-weight: 600; max-width: 260px; overflow: hidden; text-over
 .profile-head .avatar { width: 56px; height: 56px; font-size: 20px; }
 .profile-head h2 { font-size: 20px; }
 
-/* ---------- 13. Responsive ---------- */
 @media (max-width: 1280px) {
   .stats-6 .stat-icon { display: none; }
 }
@@ -501,25 +475,17 @@ td .cell-title { font-weight: 600; max-width: 260px; overflow: hidden; text-over
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-/* =====================================================================
-   14. Brand, motion & polish
-   Smooth transitions, entrance animations and hover effects.
-   Everything here is switched off for users who prefer reduced motion
-   (see the prefers-reduced-motion rule at the end).
-   ===================================================================== */
 :root { --ease: cubic-bezier(.2, .7, .2, 1); }
 html { scroll-behavior: smooth; }
 section[id] { scroll-margin-top: 70px; }
 ::selection { background: var(--orange); color: #fff; }
 
-/* ---- Logo + wordmark ---- */
 .brand-logo { width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0; transition: transform .45s var(--ease); }
 .brand:hover .brand-logo { transform: rotate(-8deg) scale(1.06); }
 .brand-word { font-weight: 800; letter-spacing: -.03em; font-size: 21px; color: var(--navy); }
 .brand-word b { color: var(--orange); font-weight: 800; }
 .sidebar .brand-word, .site-footer .brand-word { color: #fff; }
 
-/* ---- Buttons: consistent, smooth hover ---- */
 .btn { transition: background-color .2s var(--ease), border-color .2s var(--ease), color .2s var(--ease), box-shadow .25s var(--ease), transform .2s var(--ease); }
 .btn:hover:not(:disabled) { transform: translateY(-1px); }
 .btn:active:not(:disabled) { transform: translateY(0) scale(.98); }
@@ -536,7 +502,6 @@ section[id] { scroll-margin-top: 70px; }
 input, select, textarea { transition: border-color .2s var(--ease), box-shadow .2s var(--ease), background-color .2s; }
 input:hover:not(:focus):not([readonly]), select:hover:not(:focus), textarea:hover:not(:focus) { border-color: #aebbcc; }
 
-/* ---- Landing header ---- */
 .site-header { transition: box-shadow .3s var(--ease), background-color .3s; }
 .site-header.scrolled { box-shadow: 0 6px 24px -12px rgba(20, 36, 59, .35); }
 .site-nav .nav-link { position: relative; }
@@ -544,7 +509,6 @@ input:hover:not(:focus):not([readonly]), select:hover:not(:focus), textarea:hove
 .site-nav .nav-link:hover { background: transparent; }
 .site-nav .nav-link:hover::after { transform: scaleX(1); }
 
-/* ---- Hero entrance + decorative lens rings ---- */
 .hero-inner::before { content: ""; position: absolute; width: 520px; height: 520px; right: -180px; top: -200px; border-radius: 50%; border: 48px solid rgba(244, 119, 33, .07); pointer-events: none; }
 .anim-up { opacity: 0; animation: fadeUp .8s var(--ease) forwards; animation-delay: var(--d, 0s); }
 .anim-card { opacity: 0; animation: cardIn .9s var(--ease) .2s forwards; }
@@ -558,11 +522,9 @@ input:hover:not(:focus):not([readonly]), select:hover:not(:focus), textarea:hove
 .tab:hover:not(.active) { color: var(--navy); }
 [role="tabpanel"]:not([hidden]) { animation: fadeUp .4s var(--ease); }
 
-/* ---- Reveal on scroll ---- */
 .reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s var(--ease), transform .8s var(--ease); transition-delay: var(--d, 0s); }
 .reveal.in { opacity: 1; transform: none; }
 
-/* ---- Contrasting section bands ---- */
 .band { position: relative; }
 .band-white { background: #fff; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
 .band-soft { background: linear-gradient(180deg, #eef2f7 0%, var(--bg) 100%); }
@@ -574,7 +536,6 @@ input:hover:not(:focus):not([readonly]), select:hover:not(:focus), textarea:hove
 .cta h2 { font-size: 26px; font-weight: 800; }
 .cta p { color: rgba(255, 255, 255, .88); margin-top: 6px; }
 
-/* ---- "How it works" step cards ---- */
 .step { overflow: hidden; transition: transform .35s var(--ease), box-shadow .35s var(--ease), border-color .35s, opacity .8s var(--ease); }
 .step::before { content: none; }
 .step::after { content: ""; position: absolute; left: 0; top: 0; height: 3px; width: 100%; background: var(--orange); transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease); }
@@ -585,7 +546,6 @@ input:hover:not(:focus):not([readonly]), select:hover:not(:focus), textarea:hove
 .step:hover .step-icon { background: var(--orange); color: #fff; transform: rotate(-6deg) scale(1.08); }
 .step:hover .step-no { color: var(--orange); }
 
-/* ---- Footer ---- */
 .site-footer { background: #0f1b2d; color: #93a2b8; border-top: 0; }
 .footer-top { max-width: 1180px; margin: 0 auto; padding: 44px 20px 28px; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 32px; }
 .footer-brand p { margin-top: 12px; font-size: 14px; max-width: 360px; line-height: 1.6; }
@@ -596,7 +556,6 @@ input:hover:not(:focus):not([readonly]), select:hover:not(:focus), textarea:hove
 .footer-bottom { max-width: 1180px; margin: 0 auto; padding: 18px 20px; border-top: 1px solid rgba(255, 255, 255, .08); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; }
 .site-footer .link-btn { color: #ffb37f; }
 
-/* ---- Cards & report cards ---- */
 .card { transition: box-shadow .3s var(--ease), border-color .3s; }
 .report-card { transition: transform .35s var(--ease), box-shadow .35s var(--ease), border-color .3s, opacity .8s var(--ease); }
 .report-card:hover { transform: translateY(-5px); box-shadow: 0 20px 40px -20px rgba(20, 36, 59, .4); border-color: #d5dde8; }
@@ -613,7 +572,6 @@ input:hover:not(:focus):not([readonly]), select:hover:not(:focus), textarea:hove
 .my-report { isolation: isolate; }
 .my-report > img { z-index: -1; }
 
-/* ---- Stat cards: accent line + hover ---- */
 .stat { position: relative; overflow: hidden; transition: transform .3s var(--ease), box-shadow .3s var(--ease); }
 .stat::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: currentColor; opacity: .0; }
 .stat.total { color: var(--navy); } .stat.pending { color: var(--pending); } .stat.assigned { color: var(--assigned); }
@@ -624,7 +582,6 @@ input:hover:not(:focus):not([readonly]), select:hover:not(:focus), textarea:hove
 .stat-icon { transition: transform .4s var(--ease); }
 .stat:hover .stat-icon { transform: scale(1.1) rotate(-6deg); }
 
-/* ---- Portal: sidebar, page switch, welcome banner ---- */
 .nav a { position: relative; transition: background-color .2s var(--ease), color .2s, padding-left .25s var(--ease); }
 .nav a:hover { padding-left: 16px; }
 .nav a.active { background: rgba(244, 119, 33, .16); color: #fff; box-shadow: inset 3px 0 0 var(--orange); }
@@ -648,7 +605,6 @@ input:hover:not(:focus):not([readonly]), select:hover:not(:focus), textarea:hove
 .city-bar > * { position: relative; z-index: 1; }
 .topbar h1 { animation: fadeUp .35s var(--ease); }
 
-/* ---- Bars, stepper, badges, chat ---- */
 .bar-fill { transform-origin: left; animation: growBar 1s var(--ease) both; }
 .bars li:nth-child(2) .bar-fill { animation-delay: .06s; } .bars li:nth-child(3) .bar-fill { animation-delay: .12s; }
 .bars li:nth-child(4) .bar-fill { animation-delay: .18s; } .bars li:nth-child(n+5) .bar-fill { animation-delay: .24s; }
@@ -681,7 +637,6 @@ tbody tr { transition: background-color .15s; }
   .anim-up, .anim-card, .reveal { opacity: 1 !important; transform: none !important; }
 }
 
-/* Compact report rows in narrow columns: titles wrap to 2 lines */
 .report-row-main strong { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .report-row-side { flex-shrink: 0; }
 .grid-main-side > :last-child .report-row-side .chip-support { display: none; }

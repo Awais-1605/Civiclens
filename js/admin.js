@@ -1,43 +1,24 @@
-/* =====================================================================
-   CivicLens - admin.js
-   Admin portal: Dashboard | All Reports | Users | Officers |
-                 Categories & Cities | Messages | Reports Export
-   ===================================================================== */
-
-// Stop here (and leave the page) if this is not a logged-in admin.
 const currentUser = requireRole("admin");
 
 let portal = null;
-let activeThread = "";            // officer id of the open message thread
+let activeThread = "";
 
-/* ---------------------------------------------------------------------
-   Shared helpers
-   --------------------------------------------------------------------- */
-
-// One stat card.
 function statCard(kind, iconName, value, label) {
   return '<div class="stat ' + kind + '"><span class="stat-icon">' + icon(iconName, 20) + "</span><div><strong>" + value + "</strong><span>" + label + "</span></div></div>";
 }
 
-// Count reports by a field, e.g. countBy(reports, "city", cityList).
 function countBy(reports, field, names) {
   return names.map(function (name) {
     return { label: name, value: reports.filter(function (r) { return r[field] === name; }).length };
   }).sort(function (a, b) { return b.value - a.value; });
 }
 
-// Re-draw the page that is open right now (after any change).
 function refreshCurrentView() {
   if (!portal) return;
   views[portal.current()]();
   portal.refreshBadges();
 }
 
-/* ---------------------------------------------------------------------
-   Dashboard
-   --------------------------------------------------------------------- */
-
-// Draw summary cards, the two bar charts, pending list and recent activity.
 function renderDashboard() {
   const reports = getReports();
   const count = function (s) { return reports.filter(function (r) { return r.status === s; }).length; };
@@ -57,7 +38,6 @@ function renderDashboard() {
   $("pendingList").innerHTML = pending.length ? pending.slice(0, 6).map(reportRow).join("") : emptyState("All caught up", "Every report has been assigned.");
   bindOpenButtons($("pendingList"), openAdminReport);
 
-  // Latest history entries from every report.
   const activity = [];
   reports.forEach(function (r) { r.history.forEach(function (h) { activity.push({ report: r, entry: h }); }); });
   activity.sort(function (a, b) { return new Date(b.entry.at) - new Date(a.entry.at); });
@@ -68,11 +48,6 @@ function renderDashboard() {
   }).join("");
 }
 
-/* ---------------------------------------------------------------------
-   All Reports
-   --------------------------------------------------------------------- */
-
-// Fill the filter dropdowns (keeps what was already selected).
 function fillReportFilters() {
   fillSelect($("fCity"), getCities(), "All cities", $("fCity").value);
   fillSelect($("fCategory"), getCategoryNames(), "All categories", $("fCategory").value);
@@ -81,7 +56,6 @@ function fillReportFilters() {
   fillSelect($("fOfficer"), [{ value: "none", label: "Not assigned" }].concat(officers), "All officers", $("fOfficer").value);
 }
 
-// Reports that match the current filters.
 function getFilteredReports() {
   const search = $("fSearch").value.trim().toLowerCase();
   const city = $("fCity").value, category = $("fCategory").value, status = $("fStatus").value, officer = $("fOfficer").value;
@@ -99,7 +73,6 @@ function getFilteredReports() {
   }).sort(newestFirst);
 }
 
-// Draw the All Reports table.
 function renderReports() {
   fillReportFilters();
   const list = getFilteredReports();
@@ -119,7 +92,6 @@ function renderReports() {
   bindOpenButtons($("reportsBody"), openAdminReport);
 }
 
-// Open one report with all admin actions.
 function openAdminReport(reportId) {
   openReportDetail(reportId, {
     viewer: currentUser,
@@ -131,14 +103,12 @@ function openAdminReport(reportId) {
   });
 }
 
-// The "Manage report" box inside the detail panel.
 function adminActionsHTML(report) {
   if (!report) return "";
   const matching = getMatchingOfficers(report);
   const department = departmentForCategory(report.category) || "the right department";
   let html = "<h4>Manage report</h4>";
 
-  // Assign / reassign: every active officer, best matches first.
   const others = getUsersByRole("officer").filter(function (o) { return o.active !== false && matching.indexOf(o) === -1 && !matching.some(function (m) { return m.id === o.id; }); });
   const sameCity = others.filter(function (o) { return o.city === report.city; });
   const otherCity = others.filter(function (o) { return o.city !== report.city; });
@@ -163,7 +133,6 @@ function adminActionsHTML(report) {
     html += '<div class="form-msg info">' + icon("alert", 16) + '<span>There are no officers yet. Add one in <a href="#officers">Officers</a>.</span></div>';
   }
 
-  // Change status
   html += '<div class="action-row"><select id="statusSelect" aria-label="New status">' +
     ["Pending", "Assigned", "In Progress", "Resolved"].map(function (s) { return '<option' + (s === report.status ? " selected" : "") + ">" + s + "</option>"; }).join("") +
     '</select><button class="btn btn-ghost btn-sm" id="statusBtn">Update status</button></div>';
@@ -174,7 +143,6 @@ function adminActionsHTML(report) {
   return html;
 }
 
-// Wire up the admin action buttons in the detail panel.
 function bindAdminActions(report, body, rerender) {
   const assignBtn = body.querySelector("#assignBtn");
   if (assignBtn) {
@@ -219,11 +187,6 @@ function bindAdminActions(report, body, rerender) {
   });
 }
 
-/* ---------------------------------------------------------------------
-   Users (citizens)
-   --------------------------------------------------------------------- */
-
-// Draw the citizens table.
 function renderUsers() {
   fillSelect($("uCity"), getCities(), "All cities", $("uCity").value);
   const search = $("uSearch").value.trim().toLowerCase();
@@ -253,7 +216,6 @@ function renderUsers() {
   });
 }
 
-// Show one citizen's reports in a modal.
 function showUserReports(userId) {
   const user = getUserById(userId);
   const list = getReports().filter(function (r) { return r.reportedBy === userId; }).sort(newestFirst);
@@ -264,7 +226,6 @@ function showUserReports(userId) {
   bindOpenButtons(body, openAdminReport);
 }
 
-// Activate or deactivate a citizen account.
 function toggleUserActive(userId) {
   const user = getUserById(userId);
   const deactivate = user.active !== false;
@@ -278,11 +239,6 @@ function toggleUserActive(userId) {
     .then(function (yes) { if (yes) go(); });
 }
 
-/* ---------------------------------------------------------------------
-   Officers
-   --------------------------------------------------------------------- */
-
-// Draw the officers table with workload.
 function renderOfficers() {
   const officers = getUsersByRole("officer").sort(function (a, b) { return a.city.localeCompare(b.city) || a.name.localeCompare(b.name); });
   $("officersBody").innerHTML = officers.length ? officers.map(function (o) {
@@ -305,7 +261,6 @@ function renderOfficers() {
   });
 }
 
-// Open the add/edit officer form. Pass an id to edit, nothing to add.
 function openOfficerForm(officerId) {
   const o = officerId ? getUserById(officerId) : null;
   const body = openModal(o ? "Edit officer" : "Add officer",
@@ -328,7 +283,6 @@ function openOfficerForm(officerId) {
   });
 }
 
-// Validate and save the officer form.
 function saveOfficer(existing, body) {
   const msg = body.querySelector("#officerMsg");
   const data = {
@@ -356,7 +310,6 @@ function saveOfficer(existing, body) {
     const changes = { name: data.name, department: data.department, city: data.city, phone: data.phone, email: data.email };
     if (data.password) changes.password = data.password;
     updateUser(existing.id, changes);
-    // Moved to another city/department? Their open jobs no longer match, so send them back for reassignment.
     if (data.city !== existing.city || data.department !== existing.department) {
       getReports().filter(function (r) { return r.assignedOfficer === existing.id && (r.status === "Assigned" || r.status === "In Progress"); })
         .forEach(function (r) { changeReportStatus(r.id, "Pending", currentUser, data.name + " moved to " + data.department + ", " + data.city + " - waiting for reassignment"); });
@@ -373,7 +326,6 @@ function saveOfficer(existing, body) {
   renderOfficers();
 }
 
-// Remove an officer. Their open reports go back to Pending for reassignment.
 function removeOfficer(officerId) {
   const o = getUserById(officerId);
   const open = getReports().filter(function (r) { return r.assignedOfficer === officerId && (r.status === "Assigned" || r.status === "In Progress"); });
@@ -389,11 +341,6 @@ function removeOfficer(officerId) {
   });
 }
 
-/* ---------------------------------------------------------------------
-   Categories & Cities
-   --------------------------------------------------------------------- */
-
-// Draw both lists with remove buttons.
 function renderSetup() {
   const reports = getReports();
   $("categoryList").innerHTML = getCategories().map(function (c) {
@@ -414,7 +361,6 @@ function renderSetup() {
   });
 }
 
-// Remove a category or a city (existing reports keep their old value).
 function removeListItem(type, name) {
   const isCity = type === "city";
   const count = isCity ? getCities().length : getCategories().length;
@@ -428,7 +374,6 @@ function removeListItem(type, name) {
   });
 }
 
-// Add a new category.
 function addCategory(event) {
   event.preventDefault();
   const name = $("newCategory").value.trim();
@@ -444,7 +389,6 @@ function addCategory(event) {
   renderSetup();
 }
 
-// Add a new city.
 function addCity(event) {
   event.preventDefault();
   const name = $("newCity").value.trim();
@@ -458,11 +402,6 @@ function addCity(event) {
   renderSetup();
 }
 
-/* ---------------------------------------------------------------------
-   Messages
-   --------------------------------------------------------------------- */
-
-// Draw the officer list on the left and the open thread on the right.
 function renderMessages() {
   const officers = getUsersByRole("officer");
   const messages = getMessages();
@@ -489,7 +428,6 @@ function renderMessages() {
   renderChat();
 }
 
-// Draw one conversation with an officer.
 function renderChat() {
   const officer = getUserById(activeThread);
   if (!officer) { $("chatPanel").innerHTML = emptyState("Choose an officer"); return; }
@@ -507,7 +445,6 @@ function renderChat() {
   if (portal) portal.refreshBadges();
 }
 
-// Send on submit or on Enter (Shift+Enter makes a new line).
 function bindChatForm(onSend) {
   const send = function () {
     const text = $("chatText").value.trim();
@@ -518,16 +455,10 @@ function bindChatForm(onSend) {
   $("chatText").addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
 }
 
-/* ---------------------------------------------------------------------
-   Reports Export (CSV)
-   --------------------------------------------------------------------- */
-
-// Put one value into CSV format (quotes doubled, wrapped in quotes).
 function csvCell(value) {
   return '"' + String(value == null ? "" : value).replace(/"/g, '""').replace(/\r?\n/g, " ") + '"';
 }
 
-// Turn a list of reports into CSV text.
 function reportsToCSV(list) {
   const header = ["ID", "Title", "Category", "City", "Area", "Status", "Supporters", "Reported By", "Citizen Phone", "Assigned Officer", "Department", "Created", "Last Updated", "Reject Reason", "Description", "Comments"];
   const rows = list.map(function (r) {
@@ -541,8 +472,8 @@ function reportsToCSV(list) {
   return [header.map(csvCell).join(",")].concat(rows).join("\r\n");
 }
 
-// Download text as a .csv file (the BOM makes Excel read Urdu/special characters correctly).
 function downloadCSV(filename, text) {
+  // The invisible BOM at the start makes Excel read Urdu and special characters correctly.
   const blob = new Blob(["﻿" + text], { type: "text/csv;charset=utf-8" });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
@@ -553,7 +484,6 @@ function downloadCSV(filename, text) {
   setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
 }
 
-// Reports chosen on the export page.
 function getExportReports() {
   const city = $("eCity").value, status = $("eStatus").value, category = $("eCategory").value, days = Number($("eRange").value);
   const since = days ? Date.now() - days * 86400000 : 0;
@@ -562,7 +492,6 @@ function getExportReports() {
   }).sort(newestFirst);
 }
 
-// Draw the export page and show how many reports will be included.
 function renderExport() {
   fillSelect($("eCity"), getCities(), "All cities", $("eCity").value);
   fillSelect($("eStatus"), STATUSES, "All statuses", $("eStatus").value);
@@ -570,21 +499,15 @@ function renderExport() {
   updateExportInfo();
 }
 
-// Update the "N reports will be exported" line.
 function updateExportInfo() {
   const n = getExportReports().length;
   showFormMessage($("exportInfo"), n + (n === 1 ? " report" : " reports") + " will be included in the file.", "info");
   $("exportBtn").disabled = n === 0;
 }
 
-// Build a file name like civiclens-reports-2026-12-19.csv
 function exportFileName(suffix) {
   return "civiclens-reports" + (suffix ? "-" + suffix : "") + "-" + new Date().toISOString().slice(0, 10) + ".csv";
 }
-
-/* ---------------------------------------------------------------------
-   Start the portal
-   --------------------------------------------------------------------- */
 
 const views = {
   "dashboard": renderDashboard,
@@ -596,7 +519,6 @@ const views = {
   "export": renderExport
 };
 
-// Connect buttons and inputs that only need to be set up once.
 function bindAdminEvents() {
   ["fCity", "fCategory", "fStatus", "fOfficer"].forEach(function (id) { $(id).addEventListener("change", renderReports); });
   $("fSearch").addEventListener("input", renderReports);

@@ -1,26 +1,3 @@
-/* =====================================================================
-   CivicLens - data.js
-   ---------------------------------------------------------------------
-   The ONE data layer used by all three portals (citizen, admin, officer).
-   Everything is stored in the browser's localStorage, so every page
-   opened in the same browser reads and writes the same data.
-
-   Sections in this file:
-     1. Storage keys + basic read/write helpers
-     2. Fixed lists (statuses, departments)
-     3. Small utilities (ids, dates, hashing, escaping)
-     4. Getters / setters for each collection
-     5. Report actions (create, support, assign, status, comments)
-     6. Messages + notifications
-     7. Image helpers (read + compress with canvas)
-     8. Seed data (loaded automatically on first visit)
-   ===================================================================== */
-
-/* ---------------------------------------------------------------------
-   1. STORAGE KEYS + BASIC HELPERS
-   --------------------------------------------------------------------- */
-
-// All keys start with "civiclens_" so they never clash with other sites.
 const KEYS = {
   users: "civiclens_users",
   cities: "civiclens_cities",
@@ -32,10 +9,9 @@ const KEYS = {
   seeded: "civiclens_seed_version"
 };
 
-// Change this number to force fresh seed data for everyone.
+// Bump this number to load fresh demo data for everyone.
 const SEED_VERSION = "7";
 
-// Read a JSON list from localStorage (returns [] if missing or broken).
 function loadList(key) {
   try {
     const raw = localStorage.getItem(key);
@@ -46,7 +22,6 @@ function loadList(key) {
   }
 }
 
-// Save a list to localStorage. Throws a friendly error if storage is full.
 function saveList(key, list) {
   try {
     localStorage.setItem(key, JSON.stringify(list));
@@ -55,26 +30,14 @@ function saveList(key, list) {
   }
 }
 
-/* ---------------------------------------------------------------------
-   2. FIXED LISTS
-   --------------------------------------------------------------------- */
-
-// The ONLY statuses a report can have (in workflow order).
 const STATUSES = ["Pending", "Assigned", "In Progress", "Resolved", "Rejected"];
 
-// Departments an officer can belong to. Each category is handled by one of these.
 const DEPARTMENTS = ["Roads & Infrastructure", "Water & Sanitation", "Electricity & Lighting"];
 
-/* ---------------------------------------------------------------------
-   3. SMALL UTILITIES
-   --------------------------------------------------------------------- */
-
-// Make a short unique id like "u_k3j9x2" (used for users, comments, messages).
 function generateId(prefix) {
   return prefix + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 }
 
-// Make the next readable report id, e.g. "CL-1024".
 function nextReportId() {
   const current = parseInt(localStorage.getItem(KEYS.counter) || "1000", 10);
   const next = current + 1;
@@ -82,13 +45,11 @@ function nextReportId() {
   return "CL-" + next;
 }
 
-// Current time as an ISO string (stored in every record).
 function nowISO() {
   return new Date().toISOString();
 }
 
-// Simple string hash (djb2). Same input always gives the same short code.
-// Used to fingerprint uploaded photos for duplicate detection.
+// djb2 hash, used to spot the same photo being uploaded twice.
 function hashString(text) {
   let hash = 5381;
   for (let i = 0; i < text.length; i++) {
@@ -97,12 +58,10 @@ function hashString(text) {
   return "h" + (hash >>> 0).toString(16) + "_" + text.length.toString(16);
 }
 
-// Normalise a title for comparison: trimmed, lower-case, single spaces.
 function normaliseTitle(title) {
   return String(title || "").trim().toLowerCase().replace(/\s+/g, " ");
 }
 
-// Escape text before putting it into HTML (stops broken layouts and script injection).
 function escapeHTML(value) {
   return String(value == null ? "" : value)
     .replace(/&/g, "&amp;")
@@ -112,20 +71,17 @@ function escapeHTML(value) {
     .replace(/'/g, "&#39;");
 }
 
-// Format a date like "12 Dec 2026".
 function formatDate(iso) {
   if (!iso) return "-";
   return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 }
 
-// Format a date with time like "12 Dec 2026, 3:45 pm".
 function formatDateTime(iso) {
   if (!iso) return "-";
   const d = new Date(iso);
   return formatDate(iso) + ", " + d.toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit", hour12: true });
 }
 
-// Friendly relative time like "5 min ago" or "3 days ago".
 function timeAgo(iso) {
   const seconds = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
   if (seconds < 60) return "just now";
@@ -138,11 +94,6 @@ function timeAgo(iso) {
   return formatDate(iso);
 }
 
-/* ---------------------------------------------------------------------
-   4. GETTERS / SETTERS
-   --------------------------------------------------------------------- */
-
-// ---- Users ----
 function getUsers() { return loadList(KEYS.users); }
 function saveUsers(users) { saveList(KEYS.users, users); }
 function getUserById(id) { return getUsers().find(function (u) { return u.id === id; }) || null; }
@@ -152,7 +103,6 @@ function getUserByUsername(username) {
 }
 function getUsersByRole(role) { return getUsers().filter(function (u) { return u.role === role; }); }
 
-// Update some fields of one user and save.
 function updateUser(id, changes) {
   const users = getUsers();
   const index = users.findIndex(function (u) { return u.id === id; });
@@ -162,31 +112,26 @@ function updateUser(id, changes) {
   return users[index];
 }
 
-// Show "Name" for a user id (or a fallback when the user was removed).
 function userName(id) {
   const user = getUserById(id);
   return user ? user.name : "Removed user";
 }
 
-// ---- Cities and categories ----
 function getCities() { return loadList(KEYS.cities); }
 function saveCities(list) { saveList(KEYS.cities, list); }
-function getCategories() { return loadList(KEYS.categories); }        // [{ name, department }]
+function getCategories() { return loadList(KEYS.categories); }
 function saveCategories(list) { saveList(KEYS.categories, list); }
 function getCategoryNames() { return getCategories().map(function (c) { return c.name; }); }
 
-// Which department handles a category (used to match officers).
 function departmentForCategory(categoryName) {
   const found = getCategories().find(function (c) { return c.name === categoryName; });
   return found ? found.department : "";
 }
 
-// ---- Reports ----
 function getReports() { return loadList(KEYS.reports); }
 function saveReports(list) { saveList(KEYS.reports, list); }
 function getReportById(id) { return getReports().find(function (r) { return r.id === id; }) || null; }
 
-// Replace one report in storage with an updated copy.
 function saveReport(report) {
   const reports = getReports();
   const index = reports.findIndex(function (r) { return r.id === report.id; });
@@ -195,17 +140,14 @@ function saveReport(report) {
   return report;
 }
 
-// Delete a report for good.
 function deleteReport(id) {
   saveReports(getReports().filter(function (r) { return r.id !== id; }));
 }
 
-// Newest first sorter used everywhere.
 function newestFirst(a, b) {
   return new Date(b.createdAt) - new Date(a.createdAt);
 }
 
-// Officers who can handle a report: same city AND their department handles the category.
 function getMatchingOfficers(report) {
   const department = departmentForCategory(report.category);
   return getUsersByRole("officer").filter(function (o) {
@@ -213,7 +155,6 @@ function getMatchingOfficers(report) {
   });
 }
 
-// Count an officer's work by status.
 function getOfficerWorkload(officerId) {
   const mine = getReports().filter(function (r) { return r.assignedOfficer === officerId; });
   return {
@@ -224,13 +165,6 @@ function getOfficerWorkload(officerId) {
   };
 }
 
-/* ---------------------------------------------------------------------
-   5. REPORT ACTIONS
-   Every change goes through these functions so history + notifications
-   are always recorded the same way.
-   --------------------------------------------------------------------- */
-
-// Build a history entry: who did what, when.
 function makeHistoryEntry(status, actor, note) {
   return {
     status: status,
@@ -242,17 +176,14 @@ function makeHistoryEntry(status, actor, note) {
   };
 }
 
-// Small words that say nothing about the problem itself.
 const FILLER_WORDS = ["on", "in", "at", "of", "to", "is", "it", "the", "and", "near", "with", "from", "this", "that", "for", "has", "are", "since", "very"];
 
-// The useful words of a text: lower-case, no punctuation, no filler words.
 function keywords(text) {
   return normaliseTitle(text).replace(/[^a-z0-9\s]/g, "").split(/\s+/).filter(function (w) {
     return w.length > 1 && FILLER_WORDS.indexOf(w) === -1;
   });
 }
 
-// How alike two texts are, from 0 (nothing shared) to 1 (all words of the shorter one shared).
 function similarity(a, b) {
   const wordsA = keywords(a), wordsB = keywords(b);
   if (!wordsA.length || !wordsB.length) return 0;
@@ -260,10 +191,7 @@ function similarity(a, b) {
   return shared / Math.min(wordsA.length, wordsB.length);
 }
 
-// Find an open report that is probably the same issue:
-//   - exactly the same photo, OR
-//   - same city + same category + similar area AND a similar title or description.
-// Resolved / rejected reports are skipped, so a problem that comes back can be reported again.
+// Same photo, or same city, category and area with a similar title. Closed reports are ignored.
 function findDuplicateReport(data) {
   return getReports().find(function (r) {
     if (r.status === "Resolved" || r.status === "Rejected") return false;
@@ -274,8 +202,6 @@ function findDuplicateReport(data) {
   }) || null;
 }
 
-// Create a new report OR, if it is a duplicate, add the citizen as a supporter.
-// Returns { type: "created" | "supported" | "already", report }.
 function submitReport(data, citizen) {
   const duplicate = findDuplicateReport(data);
 
@@ -294,7 +220,7 @@ function submitReport(data, citizen) {
     category: data.category,
     city: data.city,
     area: data.area.trim(),
-    lat: data.lat || null,              // map pin (optional)
+    lat: data.lat || null,
     lng: data.lng || null,
     image: data.image,
     imageHash: data.imageHash,
@@ -315,7 +241,6 @@ function submitReport(data, citizen) {
   return { type: "created", report: report };
 }
 
-// Add a citizen as supporter (once per user). Returns true if added.
 function addSupporter(reportId, citizen) {
   const report = getReportById(reportId);
   if (!report) return false;
@@ -328,7 +253,6 @@ function addSupporter(reportId, citizen) {
   return true;
 }
 
-// Assign (or reassign) an officer. Status goes back to "Assigned" so the officer accepts it.
 function assignOfficer(reportId, officerId, actor) {
   const report = getReportById(reportId);
   const officer = getUserById(officerId);
@@ -351,7 +275,6 @@ function assignOfficer(reportId, officerId, actor) {
   return report;
 }
 
-// Change status and record it. Used by admin and officer.
 function changeReportStatus(reportId, newStatus, actor, note) {
   const report = getReportById(reportId);
   if (!report || STATUSES.indexOf(newStatus) === -1) return null;
@@ -360,11 +283,10 @@ function changeReportStatus(reportId, newStatus, actor, note) {
   report.status = newStatus;
   report.updatedAt = nowISO();
   report.rejectReason = newStatus === "Rejected" ? (note || "") : "";
-  if (newStatus === "Pending") report.assignedOfficer = "";   // back in the queue for reassignment
+  if (newStatus === "Pending") report.assignedOfficer = "";
   report.history.push(makeHistoryEntry(newStatus, actor, note));
   saveReport(report);
 
-  // Tell the people who care.
   const message = "Report " + report.id + " is now " + newStatus + (note ? ": " + note : ".");
   notifyCitizens(report, message);
   if (actor && actor.role === "officer") notifyRole("admin", actor.name + " marked " + report.id + " as " + newStatus + ".", report.id);
@@ -372,7 +294,6 @@ function changeReportStatus(reportId, newStatus, actor, note) {
   return report;
 }
 
-// Add a public comment (visible to citizen, officer and admin).
 function addComment(reportId, actor, text) {
   const report = getReportById(reportId);
   if (!report || !text.trim()) return null;
@@ -387,7 +308,6 @@ function addComment(reportId, actor, text) {
   report.updatedAt = nowISO();
   saveReport(report);
 
-  // Notify everyone involved except the writer.
   const short = text.trim().length > 60 ? text.trim().slice(0, 60) + "..." : text.trim();
   const line = actor.name + " commented on " + report.id + ": \"" + short + "\"";
   if (actor.role !== "citizen") notifyUser(report.reportedBy, line, report.id);
@@ -396,7 +316,6 @@ function addComment(reportId, actor, text) {
   return report;
 }
 
-// Save the officer's "after work" photo.
 function setAfterImage(reportId, imageData, actor) {
   const report = getReportById(reportId);
   if (!report) return null;
@@ -407,22 +326,15 @@ function setAfterImage(reportId, imageData, actor) {
   return report;
 }
 
-/* ---------------------------------------------------------------------
-   6. MESSAGES + NOTIFICATIONS
-   --------------------------------------------------------------------- */
-
-// ---- Messages (one thread per officer, shared with admin) ----
 function getMessages() { return loadList(KEYS.messages); }
 function saveMessages(list) { saveList(KEYS.messages, list); }
 
-// All messages in one officer's thread, oldest first.
 function getThread(officerId) {
   return getMessages()
     .filter(function (m) { return m.officerId === officerId; })
     .sort(function (a, b) { return new Date(a.createdAt) - new Date(b.createdAt); });
 }
 
-// Send a message in an officer's thread. fromRole is "admin" or "officer".
 function sendMessage(officerId, sender, text) {
   const list = getMessages();
   list.push({
@@ -440,7 +352,6 @@ function sendMessage(officerId, sender, text) {
   else notifyUser(officerId, "New message from Admin", "", "messages");
 }
 
-// Mark messages in a thread as read for the person viewing it.
 function markThreadRead(officerId, viewerRole) {
   const list = getMessages();
   let changed = false;
@@ -450,7 +361,6 @@ function markThreadRead(officerId, viewerRole) {
   if (changed) saveMessages(list);
 }
 
-// How many unread messages the viewer has (admin: from all officers).
 function countUnreadMessages(viewerRole, officerId) {
   return getMessages().filter(function (m) {
     if (m.read || m.fromRole === viewerRole) return false;
@@ -458,11 +368,9 @@ function countUnreadMessages(viewerRole, officerId) {
   }).length;
 }
 
-// ---- Notifications (the little bell badge) ----
 function getNotifications() { return loadList(KEYS.notifications); }
 function saveNotifications(list) { saveList(KEYS.notifications, list.slice(0, 300)); }
 
-// Add a notification for one user.
 function notifyUser(userId, text, reportId, view) {
   if (!userId) return;
   const list = getNotifications();
@@ -470,24 +378,20 @@ function notifyUser(userId, text, reportId, view) {
   saveNotifications(list);
 }
 
-// Notify every user with a given role (e.g. all admins).
 function notifyRole(role, text, reportId, view) {
   getUsersByRole(role).forEach(function (u) { notifyUser(u.id, text, reportId, view); });
 }
 
-// Notify the citizen who reported + everyone who supported the report.
 function notifyCitizens(report, text) {
   notifyUser(report.reportedBy, text, report.id);
   report.supporters.forEach(function (id) { notifyUser(id, text, report.id); });
 }
 
-// Notifications for one user, newest first.
 function getUserNotifications(userId) {
   return getNotifications().filter(function (n) { return n.userId === userId; });
 }
 
-// Mark all of a user's notifications as read (only saves when something changed,
-// so two open tabs never keep refreshing each other).
+// Only saves when something changed, otherwise two open tabs keep refreshing each other.
 function markNotificationsRead(userId) {
   const list = getNotifications();
   let changed = false;
@@ -495,11 +399,6 @@ function markNotificationsRead(userId) {
   if (changed) saveNotifications(list);
 }
 
-/* ---------------------------------------------------------------------
-   7. IMAGE HELPERS
-   --------------------------------------------------------------------- */
-
-// Read a File into a base64 data URL.
 function readFileAsDataURL(file) {
   return new Promise(function (resolve, reject) {
     const reader = new FileReader();
@@ -509,7 +408,6 @@ function readFileAsDataURL(file) {
   });
 }
 
-// Shrink a photo with a canvas so it fits in localStorage (about 60-150 KB).
 function compressImage(dataURL, maxSize, quality) {
   maxSize = maxSize || 960;
   quality = quality || 0.7;
@@ -521,7 +419,7 @@ function compressImage(dataURL, maxSize, quality) {
       canvas.width = Math.round(img.width * scale);
       canvas.height = Math.round(img.height * scale);
       const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#ffffff";                     // white background for transparent PNGs
+      ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       resolve(canvas.toDataURL("image/jpeg", quality));
@@ -531,7 +429,6 @@ function compressImage(dataURL, maxSize, quality) {
   });
 }
 
-// Full pipeline for an uploaded photo: hash the ORIGINAL data, then compress.
 async function prepareUploadedImage(file) {
   if (!file) throw new Error("Please choose a photo.");
   if (!file.type || file.type.indexOf("image/") !== 0) throw new Error("Please choose an image file (JPG, PNG or WEBP).");
@@ -542,16 +439,10 @@ async function prepareUploadedImage(file) {
   return { image: image, imageHash: imageHash };
 }
 
-/* ---------------------------------------------------------------------
-   8. SEED DATA (first visit only)
-   --------------------------------------------------------------------- */
-
-// Return an ISO date N days (and H hours) before now.
 function daysAgo(days, hours) {
   return new Date(Date.now() - (days * 24 + (hours || 0)) * 3600 * 1000).toISOString();
 }
 
-// Load demo users, cities, categories, reports and messages into localStorage.
 function seedDatabase() {
   const cities = ["Rawalpindi", "Islamabad", "Lahore", "Karachi", "Peshawar", "Quetta"];
   const categories = [
@@ -563,7 +454,7 @@ function seedDatabase() {
     { name: "Drainage", department: "Water & Sanitation" }
   ];
 
-  // ---- Users (passwords are plain text: this is a classroom demo with no server) ----
+  // Plain text passwords are fine here since this is a classroom demo with no server.
   const users = [
     { id: "u_admin", username: "admin", password: "Admin@123", role: "admin", name: "City Admin", email: "admin@civiclens.pk", phone: "051-1234567", city: "Islamabad", joinedAt: daysAgo(60), active: true },
     { id: "u_off1", username: "officer1", password: "Officer@123", role: "officer", name: "Ahmed Khan", email: "ahmed.khan@civiclens.pk", phone: "0300-1112233", city: "Rawalpindi", department: "Roads & Infrastructure", joinedAt: daysAgo(55), active: true },
@@ -571,7 +462,6 @@ function seedDatabase() {
     { id: "u_off3", username: "officer3", password: "Officer@123", role: "officer", name: "Bilal Hussain", email: "bilal.hussain@civiclens.pk", phone: "0302-3334455", city: "Lahore", department: "Water & Sanitation", joinedAt: daysAgo(50), active: true },
     { id: "u_off4", username: "officer4", password: "Officer@123", role: "officer", name: "Usman Ali", email: "usman.ali@civiclens.pk", phone: "0303-4445566", city: "Karachi", department: "Electricity & Lighting", joinedAt: daysAgo(48), active: true },
     { id: "u_off5", username: "officer5", password: "Officer@123", role: "officer", name: "Hina Shah", email: "hina.shah@civiclens.pk", phone: "0304-5556677", city: "Peshawar", department: "Roads & Infrastructure", joinedAt: daysAgo(45), active: true },
-    // Extra officers so every city has one officer per department (any report can be assigned).
     { id: "u_off6", username: "officer6", password: "Officer@123", role: "officer", name: "Kamran Javed", email: "kamran.javed@civiclens.pk", phone: "0305-6667788", city: "Rawalpindi", department: "Water & Sanitation", joinedAt: daysAgo(44), active: true },
     { id: "u_off7", username: "officer7", password: "Officer@123", role: "officer", name: "Nadia Akram", email: "nadia.akram@civiclens.pk", phone: "0306-7778899", city: "Rawalpindi", department: "Electricity & Lighting", joinedAt: daysAgo(44), active: true },
     { id: "u_off8", username: "officer8", password: "Officer@123", role: "officer", name: "Imran Saeed", email: "imran.saeed@civiclens.pk", phone: "0307-1231231", city: "Islamabad", department: "Roads & Infrastructure", joinedAt: daysAgo(43), active: true },
@@ -590,13 +480,11 @@ function seedDatabase() {
     { id: "u_cit6", username: "citizen6", password: "User@123", role: "citizen", name: "Maryam Javed", email: "maryam.j@example.com", phone: "0321-4567890", city: "Rawalpindi", joinedAt: daysAgo(15), active: true },
     { id: "u_cit7", username: "citizen7", password: "User@123", role: "citizen", name: "Omar Farooq", email: "omar.farooq@example.com", phone: "0332-8765432", city: "Islamabad", joinedAt: daysAgo(12), active: true },
     { id: "u_cit8", username: "citizen8", password: "User@123", role: "citizen", name: "Sadia Rehman", email: "sadia.rehman@example.com", phone: "0346-2345678", city: "Karachi", joinedAt: daysAgo(9), active: true },
-    // A second officer for the busiest teams, so the admin has a real choice when assigning.
     { id: "u_off16", username: "officer16", password: "Officer@123", role: "officer", name: "Tariq Mahmood", email: "tariq.mahmood@civiclens.pk", phone: "0317-1112223", city: "Rawalpindi", department: "Roads & Infrastructure", joinedAt: daysAgo(35), active: true },
     { id: "u_off17", username: "officer17", password: "Officer@123", role: "officer", name: "Saima Riaz", email: "saima.riaz@civiclens.pk", phone: "0318-2223334", city: "Islamabad", department: "Water & Sanitation", joinedAt: daysAgo(34), active: true },
     { id: "u_off18", username: "officer18", password: "Officer@123", role: "officer", name: "Hassan Raza", email: "hassan.raza@civiclens.pk", phone: "0319-3334445", city: "Lahore", department: "Water & Sanitation", joinedAt: daysAgo(33), active: true },
     { id: "u_off19", username: "officer19", password: "Officer@123", role: "officer", name: "Kashif Ansari", email: "kashif.ansari@civiclens.pk", phone: "0320-4445556", city: "Karachi", department: "Water & Sanitation", joinedAt: daysAgo(32), active: true },
     { id: "u_off20", username: "officer20", password: "Officer@123", role: "officer", name: "Waqas Khan", email: "waqas.khan@civiclens.pk", phone: "0323-5556667", city: "Peshawar", department: "Roads & Infrastructure", joinedAt: daysAgo(31), active: true },
-    // Quetta: one officer per department.
     { id: "u_off21", username: "officer21", password: "Officer@123", role: "officer", name: "Naseer Baloch", email: "naseer.baloch@civiclens.pk", phone: "0324-6667778", city: "Quetta", department: "Roads & Infrastructure", joinedAt: daysAgo(30), active: true },
     { id: "u_off22", username: "officer22", password: "Officer@123", role: "officer", name: "Zarghuna Kakar", email: "zarghuna.kakar@civiclens.pk", phone: "0325-7778889", city: "Quetta", department: "Water & Sanitation", joinedAt: daysAgo(30), active: true },
     { id: "u_off23", username: "officer23", password: "Officer@123", role: "officer", name: "Shahzad Achakzai", email: "shahzad.achakzai@civiclens.pk", phone: "0326-8889990", city: "Quetta", department: "Electricity & Lighting", joinedAt: daysAgo(30), active: true }
@@ -604,8 +492,6 @@ function seedDatabase() {
   const byId = {};
   users.forEach(function (u) { byId[u.id] = u; });
 
-  // Short helper to describe one seeded report.
-  // steps = list of [status, actorId, note, daysAfterCreation]
   function seedReport(n, title, category, city, area, file, reporter, created, supporters, officer, steps, comments, description, afterFile) {
     const createdAt = daysAgo(created, n % 5);
     const history = [{ status: "Pending", note: "Report submitted", by: reporter, byName: byId[reporter].name, byRole: "citizen", at: createdAt }];
@@ -637,7 +523,6 @@ function seedDatabase() {
 
   const A = "u_admin";
   const reports = [
-    // ---------------- Rawalpindi ----------------
     seedReport(1, "Large pothole on Murree Road", "Roads & Potholes", "Rawalpindi", "Murree Road, near Committee Chowk", "pothole-murree-road", "u_cit1", 9,
       ["u_cit3", "u_cit5", "u_cit2"], "u_off1",
       [["Assigned", A, "Assigned to Ahmed Khan (Roads & Infrastructure)", 1], ["In Progress", "u_off1", "Accepted. Site visit planned.", 2]],
@@ -658,7 +543,6 @@ function seedDatabase() {
       [], "u_off1", [["Assigned", A, "Assigned to Ahmed Khan (Roads & Infrastructure)", 0.5]], [],
       "The footpath tiles are broken and uneven for about 30 metres. Elderly people are tripping and have to walk on the road."),
 
-    // ---------------- Islamabad ----------------
     seedReport(6, "Water pipeline leaking on main road in G-9 Markaz", "Water Supply", "Islamabad", "G-9 Markaz, near Karachi Company", "pipe-leak-g9", "u_cit3", 1,
       ["u_cit1"], "u_off2", [["Assigned", A, "Assigned to Sara Malik (Water & Sanitation)", 0.4]], [],
       "Clean water is gushing out of a broken pipe joint onto the road day and night. A lot of water is being wasted and the road is getting damaged."),
@@ -677,7 +561,6 @@ function seedDatabase() {
       [["u_off2", "All sacks have been lifted. A daily pickup has been added for this lane.", 4]],
       "Shopkeepers are dumping sacks of waste in the back lane. It is blocking the way and attracting stray dogs.", "after-street-cleaned"),
 
-    // ---------------- Lahore ----------------
     seedReport(10, "Huge garbage heap on Ferozepur Road service lane", "Sanitation & Garbage", "Lahore", "Ferozepur Road, near Kalma Chowk", "garbage-heap-ferozepur-road", "u_cit2", 5,
       ["u_cit4", "u_cit5", "u_cit1", "u_cit3"], "u_off3",
       [["Assigned", A, "Assigned to Bilal Hussain (Water & Sanitation)", 1], ["In Progress", "u_off3", "Accepted. Loader requested.", 2]],
@@ -695,7 +578,6 @@ function seedDatabase() {
       ["u_cit3"], "", [], [],
       "A bundle of loose wires is hanging very low over the bazaar. It is dangerous for people carrying goods on their heads."),
 
-    // ---------------- Karachi ----------------
     seedReport(14, "Street light not working in Clifton Block 5", "Street Lights", "Karachi", "Clifton Block 5, near the park", "street-light-clifton", "u_cit4", 7,
       ["u_cit2"], "u_off4",
       [["Assigned", A, "Assigned to Usman Ali (Electricity & Lighting)", 1], ["In Progress", "u_off4", "Accepted. Replacement bulb ordered.", 2]],
@@ -713,7 +595,6 @@ function seedDatabase() {
       [], "", [], [],
       "People are dumping household waste on the empty plot. It is being burned in the evening and the smoke is entering homes."),
 
-    // ---------------- Peshawar ----------------
     seedReport(18, "Broken road surface after rains on GT Road", "Roads & Potholes", "Peshawar", "GT Road, near Firdous Cinema", "damaged-road-gt-road", "u_cit5", 8,
       ["u_cit1", "u_cit2"], "u_off5",
       [["Assigned", A, "Assigned to Hina Shah (Roads & Infrastructure)", 1], ["In Progress", "u_off5", "Accepted. Survey done.", 3]],
@@ -730,7 +611,6 @@ function seedDatabase() {
       ["u_cit3"], "", [], [],
       "The signal light covers are broken and the lights are not working. Traffic is confused at this crossing."),
 
-    // ---------------- More demo reports (every city, every status) ----------------
     seedReport(22, "Water-filled pothole near Commercial Market", "Roads & Potholes", "Rawalpindi", "Satellite Town, Commercial Market road", "pothole-water-commercial-market", "u_cit6", 3,
       ["u_cit1", "u_cit3"], "u_off16",
       [["Assigned", A, "Assigned to Tariq Mahmood (Roads & Infrastructure)", 0.5], ["In Progress", "u_off16", "Accepted - work started", 1]],
@@ -788,7 +668,6 @@ function seedDatabase() {
       "The narrow alley behind the shops is full of trash. Shopkeepers cannot open their back doors.")
   ];
 
-  // A short demo conversation between admin and officer1.
   const messages = [
     { id: "m_seed_1", officerId: "u_off1", from: "u_admin", fromName: "City Admin", fromRole: "admin", text: "Ahmed, please give priority to the Murree Road pothole. Many citizens are supporting it.", createdAt: daysAgo(6), read: true },
     { id: "m_seed_2", officerId: "u_off1", from: "u_off1", fromName: "Ahmed Khan", fromRole: "officer", text: "Noted. Warning cones are placed and patch work starts this week.", createdAt: daysAgo(5), read: true },
@@ -809,21 +688,17 @@ function seedDatabase() {
   localStorage.setItem(KEYS.seeded, SEED_VERSION);
 }
 
-// Seed on the very first visit (or when SEED_VERSION changes).
 function ensureSeeded() {
-  // Clean up data saved by the old project name (CityFix), if any.
   Object.keys(localStorage).forEach(function (k) { if (k.indexOf("cityfix_") === 0) localStorage.removeItem(k); });
   if (localStorage.getItem(KEYS.seeded) !== SEED_VERSION) seedDatabase();
 }
 
-// All CivicLens data as one JSON text (for "Back up data").
 function exportAllData() {
   const backup = {};
   Object.keys(KEYS).forEach(function (k) { backup[KEYS[k]] = localStorage.getItem(KEYS[k]); });
   return JSON.stringify(backup);
 }
 
-// Load a backup made by exportAllData() into this browser (for "Restore data").
 function importAllData(text) {
   const backup = JSON.parse(text);
   if (!backup || typeof backup[KEYS.users] !== "string") throw new Error("Not a CivicLens backup.");
@@ -832,7 +707,6 @@ function importAllData(text) {
   });
 }
 
-// Wipe everything and load fresh demo data (used by "Reset demo data").
 function resetDemoData() {
   Object.keys(KEYS).forEach(function (k) { localStorage.removeItem(KEYS[k]); });
   sessionStorage.clear();

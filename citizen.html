@@ -5,14 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Citizen Portal - CivicLens</title>
   <link rel="icon" href="images/logo.svg" type="image/svg+xml">
-  <!-- Leaflet: free map library (OpenStreetMap tiles) used to pin the issue location -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="is-loading">
 <div class="app">
 
-  <!-- ===== Sidebar menu ===== -->
   <aside class="sidebar" id="sidebar" aria-label="Citizen menu">
     <a class="brand" href="#dashboard"><img class="brand-logo" src="images/logo.svg" alt="" width="38" height="38"><span class="brand-word">Civic<b>Lens</b></span></a>
     <div class="nav-caption">Citizen portal</div>
@@ -31,7 +29,6 @@
   <div class="nav-backdrop" id="navBackdrop"></div>
 
   <div class="main">
-    <!-- ===== Top bar ===== -->
     <header class="topbar">
       <button class="icon-btn" id="menuBtn" aria-label="Open menu"><i data-icon="menu"></i></button>
       <h1 id="pageTitle">Dashboard</h1>
@@ -44,7 +41,6 @@
 
     <main class="content">
 
-      <!-- ===== Dashboard ===== -->
       <section class="view" id="view-dashboard" hidden>
         <div class="welcome">
           <div><h2 id="welcomeTitle">Welcome</h2><p>Spotted something broken in your area? Report it in under a minute.</p></div>
@@ -63,7 +59,6 @@
         </div>
       </section>
 
-      <!-- ===== Report an Issue ===== -->
       <section class="view" id="view-report" data-form-view hidden>
         <div class="grid-main-side">
           <form class="card" id="reportForm" novalidate>
@@ -115,7 +110,6 @@
         </div>
       </section>
 
-      <!-- ===== My Reports ===== -->
       <section class="view" id="view-my-reports" hidden>
         <div class="page-intro">
           <div><h2>My reports</h2><p>Follow each report, read officer updates and reply to them.</p></div>
@@ -131,7 +125,6 @@
         <div id="myReportsList"></div>
       </section>
 
-      <!-- ===== Community ===== -->
       <section class="view" id="view-community" hidden>
         <div class="city-bar">
           <label for="communityCity"><i data-icon="map"></i>City</label>
@@ -151,7 +144,6 @@
         <div class="report-grid" id="communityGrid"></div>
       </section>
 
-      <!-- ===== Profile ===== -->
       <section class="view" id="view-profile" data-form-view hidden>
         <div class="grid-2">
           <form class="card" id="profileForm" novalidate>

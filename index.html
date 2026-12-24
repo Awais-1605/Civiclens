@@ -6,17 +6,14 @@
   <meta name="description" content="CivicLens - report civic issues like potholes, garbage and water leaks, and track them until they are fixed.">
   <title>CivicLens - Civic Issue Reporting</title>
   <link rel="icon" href="images/logo.svg" type="image/svg+xml">
-  <!-- Bootstrap 5 (used only for the login and register forms on this page).
-       It loads first so our own style.css still wins for the rest of the page. -->
+  <!-- Bootstrap is only used for the login and register forms. It loads first so style.css wins everywhere else. -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
         integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
   <link rel="stylesheet" href="css/style.css">
-  <!-- Brand colours for Bootstrap + keeps Bootstrap from changing our other components. -->
   <link rel="stylesheet" href="css/bootstrap-custom.css">
 </head>
 <body>
 
-  <!-- ===== Top bar ===== -->
   <header class="site-header">
     <div class="inner">
       <a class="brand" href="index.html">
@@ -32,7 +29,6 @@
   </header>
 
   <main>
-    <!-- ===== Hero + login/register card ===== -->
     <section class="hero" id="login">
       <div class="hero-inner">
         <div>
@@ -53,7 +49,6 @@
           </div>
         </div>
 
-        <!-- Login / Register card -->
         <div class="auth-card anim-card">
           <div id="sessionNote" class="form-msg info" hidden></div>
 
@@ -62,11 +57,9 @@
             <button class="tab" role="tab" id="tabRegister" aria-selected="false" aria-controls="registerPanel">Create account</button>
           </div>
 
-          <!-- Login form -->
           <div id="loginPanel" role="tabpanel" aria-labelledby="tabLogin">
             <h2>Welcome back</h2>
             <p class="sub">Log in and we will take you to your portal.</p>
-            <!-- Bootstrap form: mb-3, form-label, form-control, input-group, w-100 -->
             <form id="loginForm" novalidate>
               <div class="form-msg" id="loginMsg" hidden></div>
               <div class="mb-3">
@@ -84,11 +77,9 @@
             </form>
           </div>
 
-          <!-- Register form (citizens only) -->
           <div id="registerPanel" role="tabpanel" aria-labelledby="tabRegister" hidden>
             <h2>Create a citizen account</h2>
             <p class="sub">Officers and admins are added by the city admin.</p>
-            <!-- Bootstrap grid form: row g-3 + col-12 / col-sm-6 (two columns on wider screens, one on phones) -->
             <form id="registerForm" novalidate>
               <div class="form-msg" id="registerMsg" hidden></div>
               <div class="row g-3">
@@ -129,7 +120,6 @@
       </div>
     </section>
 
-    <!-- ===== How it works ===== -->
     <section class="band band-white" id="how"><div class="section">
       <div class="section-head reveal">
         <h2>How CivicLens works</h2>
@@ -143,7 +133,6 @@
       </div>
     </div></section>
 
-    <!-- ===== Recently resolved (real reports from the data) ===== -->
     <section class="band band-soft" id="recent"><div class="section">
       <div class="section-head reveal">
         <h2>Recently fixed</h2>
@@ -152,7 +141,6 @@
       <div class="recent-strip" id="recentList"></div>
     </div></section>
 
-    <!-- ===== Call to action band ===== -->
     <section class="band band-cta">
       <div class="section cta reveal">
         <div><h2>Spotted something broken on your street?</h2><p>It takes less than a minute to report it, and you can follow it until it is fixed.</p></div>
@@ -194,11 +182,6 @@
   <script src="js/auth.js"></script>
   <script src="js/ui.js"></script>
   <script>
-    /* =================================================================
-       Landing page script: stats, login + register forms, data backup.
-       ================================================================= */
-
-    // Show live totals from the shared data.
     function renderStats() {
       const reports = getReports();
       countUp($("statTotal"), reports.length);
@@ -206,20 +189,17 @@
       countUp($("statSupport"), reports.reduce(function (sum, r) { return sum + (r.supporterCount || 0); }, 0));
     }
 
-    // Show the four most recently resolved reports.
     function renderRecent() {
       const resolved = getReports().filter(function (r) { return r.status === "Resolved"; })
         .sort(function (a, b) { return new Date(b.updatedAt) - new Date(a.updatedAt); }).slice(0, 4);
       $("recentList").innerHTML = resolved.length ? resolved.map(function (r) {
         return reportCard(Object.assign({}, r, { image: r.afterImage || r.image }));
       }).join("").replace(/class="report-card"/g, 'class="report-card reveal"') : emptyState("Nothing resolved yet", "Resolved reports will appear here.");
-      // On the public page, clicking a card just takes you to the login form.
       $("recentList").querySelectorAll("[data-open]").forEach(function (el) {
         el.addEventListener("click", function () { $("login").scrollIntoView({ behavior: "smooth" }); $("loginUser").focus(); });
       });
     }
 
-    // Switch between the Log in and Create account tabs.
     function switchTab(showRegister) {
       $("tabLogin").classList.toggle("active", !showRegister);
       $("tabRegister").classList.toggle("active", showRegister);
@@ -229,7 +209,6 @@
       $("registerPanel").hidden = !showRegister;
     }
 
-    // Handle the login form.
     function handleLogin(event) {
       event.preventDefault();
       const username = $("loginUser").value.trim();
@@ -241,7 +220,6 @@
       setTimeout(function () { redirectByRole(result.user); }, 350);
     }
 
-    // Handle the register form (with simple checks).
     function handleRegister(event) {
       event.preventDefault();
       const msg = $("registerMsg");
@@ -260,7 +238,6 @@
       setTimeout(function () { redirectByRole(result.user); }, 500);
     }
 
-    // If someone is already logged in on this tab, offer to continue.
     function renderSessionNote() {
       const user = getCurrentUser();
       const note = $("sessionNote");
@@ -275,7 +252,6 @@
       }
     }
 
-    // Wire up password show/hide buttons.
     function setupPasswordToggles() {
       document.querySelectorAll("[data-toggle]").forEach(function (btn) {
         btn.addEventListener("click", function () {
@@ -287,7 +263,6 @@
       });
     }
 
-    // Start everything.
     renderIcons();
     fillSelect($("regCity"), getCities(), "Choose city");
     renderStats();
@@ -296,11 +271,9 @@
     setupPasswordToggles();
     $("year").textContent = new Date().getFullYear();
     initReveal();
-    // Give the sticky header a shadow once the page is scrolled.
     window.addEventListener("scroll", function () {
       document.querySelector(".site-header").classList.toggle("scrolled", window.scrollY > 8);
     }, { passive: true });
-    // "Create a free account" opens the register tab.
     $("ctaRegister").addEventListener("click", function () { switchTab(true); setTimeout(function () { $("regName").focus({ preventScroll: true }); }, 600); });
     $("tabLogin").addEventListener("click", function () { switchTab(false); });
     $("tabRegister").addEventListener("click", function () { switchTab(true); });
@@ -316,8 +289,6 @@
           renderStats(); renderRecent(); renderSessionNote(); initReveal();
         });
     });
-    // Back up / restore: data lives in this browser only, so this file moves
-    // accounts and reports to another browser or computer.
     $("exportBtn").addEventListener("click", function () {
       const link = document.createElement("a");
       link.href = URL.createObjectURL(new Blob([exportAllData()], { type: "application/json" }));

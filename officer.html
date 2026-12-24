@@ -10,7 +10,6 @@
 <body class="is-loading">
 <div class="app">
 
-  <!-- ===== Sidebar menu (only what an officer needs) ===== -->
   <aside class="sidebar" id="sidebar" aria-label="Officer menu">
     <a class="brand" href="#dashboard"><img class="brand-logo" src="images/logo.svg" alt="" width="38" height="38"><span class="brand-word">Civic<b>Lens</b></span></a>
     <div class="nav-caption">Officer portal</div>
@@ -41,7 +40,6 @@
 
     <main class="content">
 
-      <!-- ===== Dashboard ===== -->
       <section class="view" id="view-dashboard" hidden>
         <div class="welcome">
           <div><h2 id="officerWelcome">Welcome</h2><p id="officerScope"></p></div>
@@ -54,25 +52,21 @@
         </div>
       </section>
 
-      <!-- ===== New Requests ===== -->
       <section class="view" id="view-new" hidden>
         <div class="page-intro"><div><h2>New requests</h2><p>Assigned to you and not started yet. Grouped by category, newest first.</p></div></div>
         <div id="newList"></div>
       </section>
 
-      <!-- ===== In Progress ===== -->
       <section class="view" id="view-progress" hidden>
         <div class="page-intro"><div><h2>In progress</h2><p>Post public updates, add the after-work photo and mark the job resolved.</p></div></div>
         <div id="progressList"></div>
       </section>
 
-      <!-- ===== Resolved ===== -->
       <section class="view" id="view-resolved" hidden>
         <div class="page-intro"><div><h2>Resolved</h2><p>Jobs you have finished, for reference.</p></div></div>
         <div class="report-grid" id="resolvedList"></div>
       </section>
 
-      <!-- ===== Message Admin ===== -->
       <section class="view" id="view-messages" hidden>
         <div class="chat-layout chat-single">
           <div class="chat" id="officerChat"></div>

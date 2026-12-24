@@ -1,25 +1,14 @@
-/* =====================================================================
-   CivicLens - auth.js
-   Login, register, logout, session check and the role guard.
-
-   The logged-in user id is kept in sessionStorage (remembers who is 
-   logged in within the current tab). That means you can open one tab
-   as citizen, one as admin and one as officer at the same time. 
-   while all tabs share the SAME data in localStorage(stores the application's shared data).
-   ===================================================================== */
-
+// Login is kept per tab in sessionStorage, so you can be citizen, admin and officer in three tabs at once.
 const SESSION_KEY = "civiclens_session";
 
-// Which page each role lives on.
 const ROLE_PAGES = {
   citizen: "citizen.html",
   admin: "admin.html",
   officer: "officer.html"
 };
 
-// Check a username + password. Returns { ok, user, message }.
 function login(username, password) {
-  const user = getUserByUsername(username); 
+  const user = getUserByUsername(username);
   if (!user || user.password !== password) {
     return { ok: false, message: "Wrong username or password. Note: accounts are saved in the browser where they were created. To use one in another browser, use \"Back up data\" there and \"Restore data\" here (links at the bottom of this page)." };
   }
@@ -30,7 +19,6 @@ function login(username, password) {
   return { ok: true, user: user };
 }
 
-// Create a new citizen account. Returns { ok, user, message }.
 function registerCitizen(form) {
   const username = form.username.trim();
   if (!/^[a-zA-Z0-9_.]{3,20}$/.test(username)) {
@@ -61,33 +49,26 @@ function registerCitizen(form) {
   return { ok: true, user: user };
 }
 
-// Simple password rule: 6+ characters with at least one letter and one number.
-// Returns an error message, or "" when the password is fine.
 function checkPasswordStrength(password) {
   if (!password || password.length < 6) return "Password must be at least 6 characters.";
   if (!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) return "Password must contain letters and numbers.";
   return "";
 }
 
-// The user who is logged in on this tab (or null).
 function getCurrentUser() {
   const id = sessionStorage.getItem(SESSION_KEY);
   return id ? getUserById(id) : null;
 }
 
-// Log out and go back to the login page.
 function logout() {
   sessionStorage.removeItem(SESSION_KEY);
   window.location.href = "index.html";
 }
 
-// Send a user to their own portal page.
 function redirectByRole(user) {
   window.location.href = ROLE_PAGES[user.role] || "index.html";
 }
 
-// Role guard: call at the top of each portal page.
-// If nobody is logged in, or the role does not match, leave the page.
 function requireRole(role) {
   const user = getCurrentUser();
   if (!user || user.active === false) {
@@ -99,6 +80,6 @@ function requireRole(role) {
     window.location.replace(ROLE_PAGES[user.role] + "#denied");
     return null;
   }
-  document.body.classList.remove("is-loading");   // page may be shown now
+  document.body.classList.remove("is-loading");
   return user;
 }

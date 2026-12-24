@@ -1,45 +1,29 @@
-/* =====================================================================
-   CivicLens - officer.js
-   Officer portal (kept minimal on purpose):
-   Dashboard | New Requests | In Progress | Resolved | Message Admin
-   ===================================================================== */
-
-// Stop here (and leave the page) if this is not a logged-in officer.
 const currentUser = requireRole("officer");
 
 let portal = null;
 
-/* ---------------------------------------------------------------------
-   Helpers
-   --------------------------------------------------------------------- */
-
-// Reports the admin assigned to this officer (normally from their own city + department).
-// Nothing else is shown: officers never see other officers' work.
 function getMyWork(status) {
   return getReports().filter(function (r) {
     return r.assignedOfficer === currentUser.id && (!status || r.status === status);
   }).sort(newestFirst);
 }
 
-// One stat card.
 function statCard(kind, iconName, value, label) {
   return '<div class="stat ' + kind + '"><span class="stat-icon">' + icon(iconName, 20) + "</span><div><strong>" + value + "</strong><span>" + label + "</span></div></div>";
 }
 
-// Re-draw the open page after a change.
 function refreshCurrentView() {
   if (!portal) return;
   views[portal.current()]();
   portal.refreshBadges();
 }
 
-// Open a report in the detail modal with the right officer buttons.
 function openOfficerReport(reportId) {
   const report = getReportById(reportId);
   if (!report || report.assignedOfficer !== currentUser.id) { toast("This report is no longer assigned to you.", "error"); return; }
   openReportDetail(reportId, {
     viewer: currentUser,
-    showCitizen: true,                 // officers need the citizen's contact to visit the site
+    showCitizen: true,
     allowComment: report.status !== "Rejected",
     actionsHTML: officerActionsHTML,
     bind: function (r, body) { bindWorkButtons(body); },
@@ -47,7 +31,6 @@ function openOfficerReport(reportId) {
   });
 }
 
-// Buttons shown in the detail panel, depending on the report's current status.
 function officerActionsHTML(report) {
   let actions = "";
   if (report.status === "Assigned") {
@@ -60,7 +43,6 @@ function officerActionsHTML(report) {
   return actions;
 }
 
-// Wire up Accept / Reject / Resolve buttons inside any container.
 function bindWorkButtons(container) {
   container.querySelectorAll("[data-accept]").forEach(function (b) {
     b.addEventListener("click", function () { acceptRequest(b.getAttribute("data-accept")); });
@@ -73,7 +55,6 @@ function bindWorkButtons(container) {
   });
 }
 
-// Accept: Assigned -> In Progress.
 function acceptRequest(reportId) {
   changeReportStatus(reportId, "In Progress", currentUser, "Accepted by officer - work started");
   closeModal();
@@ -81,7 +62,6 @@ function acceptRequest(reportId) {
   refreshCurrentView();
 }
 
-// Reject with a reason the citizen and admin will see.
 function rejectRequest(reportId) {
   askReason("Reject " + reportId, "Why can this request not be done?", "Reject request").then(function (reason) {
     if (!reason) return;
@@ -91,7 +71,6 @@ function rejectRequest(reportId) {
   });
 }
 
-// Mark resolved, with an optional closing note.
 function resolveReport(reportId) {
   const report = getReportById(reportId);
   const body = openModal("Mark " + reportId + " as resolved",
@@ -110,11 +89,6 @@ function resolveReport(reportId) {
   });
 }
 
-/* ---------------------------------------------------------------------
-   Dashboard
-   --------------------------------------------------------------------- */
-
-// Counts for this officer's work + a short list of what needs attention.
 function renderDashboard() {
   const all = getMyWork();
   const count = function (s) { return all.filter(function (r) { return r.status === s; }).length; };
@@ -130,11 +104,6 @@ function renderDashboard() {
   bindOpenButtons($("attentionList"), openOfficerReport);
 }
 
-/* ---------------------------------------------------------------------
-   New Requests (grouped by category, newest first)
-   --------------------------------------------------------------------- */
-
-// Draw the new requests, one group per category.
 function renderNewRequests() {
   const list = getMyWork("Assigned");
   if (!list.length) { $("newList").innerHTML = '<div class="card">' + emptyState("No new requests", "When the admin assigns you a report it will appear here.") + "</div>"; return; }
@@ -154,11 +123,6 @@ function renderNewRequests() {
   bindWorkButtons($("newList"));
 }
 
-/* ---------------------------------------------------------------------
-   In Progress
-   --------------------------------------------------------------------- */
-
-// Draw jobs in progress, each with an update box, photo upload and Resolve button.
 function renderInProgress() {
   const list = getMyWork("In Progress");
   if (!list.length) { $("progressList").innerHTML = '<div class="card">' + emptyState("Nothing in progress", "Accept a new request to start working on it.") + "</div>"; return; }
@@ -187,7 +151,6 @@ function renderInProgress() {
   bindOpenButtons($("progressList"), openOfficerReport);
   bindWorkButtons($("progressList"));
 
-  // Post a public update.
   $("progressList").querySelectorAll("[data-update]").forEach(function (form) {
     form.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -199,7 +162,6 @@ function renderInProgress() {
     });
   });
 
-  // Upload the after-work photo (compressed before saving).
   $("progressList").querySelectorAll("[data-after]").forEach(function (input) {
     input.addEventListener("change", async function () {
       if (!input.files[0]) return;
@@ -213,11 +175,6 @@ function renderInProgress() {
   });
 }
 
-/* ---------------------------------------------------------------------
-   Resolved
-   --------------------------------------------------------------------- */
-
-// Finished jobs for reference (newest finished first).
 function renderResolved() {
   const list = getMyWork("Resolved").sort(function (a, b) { return new Date(b.updatedAt) - new Date(a.updatedAt); });
   $("resolvedList").innerHTML = list.length ? list.map(function (r) { return reportCard(Object.assign({}, r, { image: r.afterImage || r.image })); }).join("")
@@ -225,11 +182,6 @@ function renderResolved() {
   bindOpenButtons($("resolvedList"), openOfficerReport);
 }
 
-/* ---------------------------------------------------------------------
-   Message Admin
-   --------------------------------------------------------------------- */
-
-// Simple message thread with the admin.
 function renderMessages() {
   markThreadRead(currentUser.id, "officer");
   const thread = getThread(currentUser.id);
@@ -252,10 +204,6 @@ function renderMessages() {
   $("chatText").addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
   if (portal) portal.refreshBadges();
 }
-
-/* ---------------------------------------------------------------------
-   Start the portal
-   --------------------------------------------------------------------- */
 
 const views = {
   "dashboard": renderDashboard,
